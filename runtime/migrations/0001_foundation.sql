@@ -61,11 +61,14 @@ CREATE TABLE IF NOT EXISTS approvals (
 );
 
 CREATE TABLE IF NOT EXISTS write_leases (
-  resource TEXT PRIMARY KEY,
+  organization_id TEXT NOT NULL,
+  project_id TEXT,
+  resource TEXT NOT NULL,
   holder_id TEXT NOT NULL,
   lease_id TEXT NOT NULL UNIQUE,
   expires_at TEXT NOT NULL,
-  fencing_token INTEGER NOT NULL CHECK (fencing_token > 0)
+  fencing_token INTEGER NOT NULL CHECK (fencing_token > 0),
+  PRIMARY KEY (organization_id, project_id, resource)
 );
 
 CREATE TABLE IF NOT EXISTS cao_holds (
