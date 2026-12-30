@@ -96,3 +96,14 @@ These criteria define what must be demonstrated before Office capabilities can b
 - [ ] Human Owner explicitly accepts the release.
 
 A checklist item is not complete because a document says it is complete. Each checked item requires a linked test, record, or other inspectable evidence.
+
+
+## Policy conformance automation
+
+- [ ] GitHub Actions workflow `.github/workflows/contract-conformance.yml` completes successfully on `main`.
+- [ ] Egress tests deny unknown classifications, unknown destinations, restricted data, and any missing mandatory gate.
+- [ ] Spend tests deny missing, incomplete, expired, or exceeded Owner authorization.
+- [ ] Reserved action tests deny without explicit Owner authorization and require broker-side revalidation when authorization is present.
+- [ ] Mutation tests enforce one write owner and a recovery plan.
+- [ ] The 24-hour delegation test requires verifiable delivery evidence and an exact 24-hour deadline; Owner-reserved requests never become Director-delegated.
+- [ ] Runtime integration tests independently prove that no provider adapter, agent, browser, or tool can bypass the Policy Decision Point and Execution Broker.
