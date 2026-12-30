@@ -9,6 +9,18 @@ These rules apply to every human and AI contributor working in this repository.
 - Agents may challenge decisions with evidence and propose alternatives.
 - No agent may self-grant permissions, self-approve gated work, or silently expand its scope.
 
+## 1A. Delegated authority and reserved Owner decisions
+
+- Read `docs/POSTLAIN_OFFICE_CONTEXT.md` and the current operating policy decision record before making organization, governance, security, provider, or consequential execution changes.
+- The Director may make routine operational decisions within the approved policy, including prioritizing projects, allocating already-available resources, assigning/reassigning work, and managing agent lifecycle within delegated limits. These powers do not grant financial authority, permission to disclose restricted data, authority to change Owner policy, or permission to bypass server-side controls.
+- If an approval request has been demonstrably delivered to the Owner and no response is recorded after 24 hours, the Director may decide that exact item only if it is within delegated authority and does not cross a reserved Owner boundary. Record delivery evidence, the deadline, decision, rationale, alternatives, and policy version.
+- Silence never authorizes new spending or paid fallback, prohibited or unapproved external disclosure, legal commitments, irreversible high-impact changes, or changes to Owner authority or security policy. These remain blocked until explicit authorization.
+- Company, project, agent/employee, Owner, operational, financial, credential, and private data are confidential by default. Provider prompts, uploads, browser submissions, and external tool calls are data-egress events and require policy authorization before transmission. Unknown classification or recipient means deny.
+- The independent Control & Assurance Office (CAO) reports directly to the Owner for assurance matters. Delivery leadership cannot suppress or rewrite its findings. CAO may inspect evidence and invoke narrowly defined quarantine/stop controls, but cannot silently edit delivery work or approve its own remediation.
+- Use only resources already made available and approved. No new spend, automatic overage, or silent paid provider/API fallback.
+- Consequential external actions must pass the server-side Policy Control Plane and the Execution Broker. Agents and adapters must not create alternate direct execution paths.
+- Routine low-risk reversible improvements may be authorized by the Director within policy and must be recorded with hypothesis, baseline, tests, result, limitations, and rollback. Reserved-boundary changes require Owner authorization.
+
 ## 2. Repository discipline
 
 - Work on `main` only. Never create a feature branch.
