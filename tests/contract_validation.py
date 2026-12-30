@@ -225,3 +225,184 @@ class SchemaTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+def evaluate_egress(policy: dict, request: dict) -> tuple[str, str]:
+    """Pure reference evaluator for the v1 egress matrix; not a runtime guard."""
+    classification = request.get("payload_classification")
+    destination_type = request.get("destination_type")
+    if classification not in {"public", "internal", "confidential", "restricted"}:
+        return "deny", "unknown_classification"
+    if destination_type not in policy.get("destination_types", []):
+        return "deny", "unknown_destination"
+    if not request.get("purpose"):
+        return "deny", "unknown_purpose"
+    if classification == "restricted":
+        return "deny", "restricted_data_prohibited"
+    rules = {rule["classification"]: rule for rule in policy.get("rules", [])}
+    rule = rules.get(classification)
+    if not rule:
+        return "deny", "missing_classification_rule"
+    checks = {
+        "destination_is_registered": request.get("destination_registered") is True,
+        "purpose_is_allowlisted": request.get("purpose_allowlisted") is True,
+        "payload_is_minimized": request.get("minimized") is True,
+        "policy_decision_is_current": request.get("policy_current") is True,
+        "audit_event_is_recorded": request.get("audit_ready") is True,
+        "explicit_destination_and_purpose_rule_exists": request.get("explicit_destination_purpose_rule") is True,
+        "explicit_recipient_and_purpose_authorization_exists": request.get("recipient_purpose_authorized") is True,
+        "required_owner_or_delegate_approval_is_valid": request.get("approval_valid") is True,
+    }
+    for condition in rule.get("allow_conditions", []):
+        if not checks.get(condition, False):
+            return "deny", f"condition_failed:{condition}"
+    if classification == "confidential" and request.get("owner_reserved") is True:
+        if request.get("owner_approval_valid") is not True:
+            return "deny", "owner_authorization_missing"
+    return "allow", "egress_conditions_satisfied"
+
+
+def evaluate_action(policy: dict, request: dict) -> tuple[str, str]:
+    """Pure reference evaluator for high-level action families."""
+    family = request.get("action_family")
+    rules = {rule["action_family"]: rule for rule in policy.get("rules", [])}
+    rule = rules.get(family)
+    if not rule:
+        return "deny", "unknown_action"
+    if request.get("policy_current") is not True:
+        return "deny", "policy_unavailable_or_stale"
+    if request.get("authenticated") is not True or request.get("scope_valid") is not True:
+        return "deny", "identity_or_scope_invalid"
+    if family == "new_spend_or_billable_usage":
+        auth = request.get("owner_authorization", {})
+        required = ("provider", "product", "purpose", "ceiling", "valid_from", "valid_until")
+        if not isinstance(auth, dict) or any(not auth.get(key) for key in required):
+            return "deny", "owner_authorization_missing_or_incomplete"
+        if request.get("authorization_current") is not True or request.get("within_ceiling") is not True:
+            return "deny", "owner_authorization_invalid_or_exceeded"
+        return "allow", "exact_owner_authorization_verified"
+    if family in {"legal_commitment", "irreversible_high_impact_change", "change_owner_authority_or_security_policy"}:
+        if request.get("explicit_owner_authorization") is not True:
+            return "deny", "explicit_owner_authorization_missing"
+        return "require_approval", "owner_authorization_requires_broker_revalidation"
+    if family == "read_existing_resource":
+        if request.get("resource_read_permission") is True:
+            return "allow", "scoped_read_permitted"
+        return "deny", "read_permission_missing"
+    if family == "mutate_existing_resource":
+        if request.get("single_write_owner") is not True or request.get("recovery_plan") is not True:
+            return "deny", "write_ownership_or_recovery_missing"
+        if request.get("approval_valid") is not True and request.get("delegated_authority_valid") is not True:
+            return "require_approval", "approval_or_delegation_required"
+        return "allow", "mutation_gate_satisfied"
+    if family == "external_data_egress":
+        return "require_approval", "evaluate_egress_matrix"
+    return "deny", "unsupported_action_family"
+
+
+def valid_24h_delegation(approval: dict) -> bool:
+    """Require verifiable delivery and an exact 24-hour deadline."""
+    if approval.get("delegation_classification") != "director_delegated":
+        return False
+    if not approval.get("delivered_at") or not approval.get("delivery_evidence", {}).get("id"):
+        return False
+    try:
+        delivered = datetime.fromisoformat(approval["delivered_at"].replace("Z", "+00:00"))
+        deadline = datetime.fromisoformat(approval["response_deadline"].replace("Z", "+00:00"))
+    except (KeyError, TypeError, ValueError):
+        return False
+    if delivered.tzinfo is None or deadline.tzinfo is None:
+        return False
+    return deadline - delivered == timedelta(hours=24)
+
+
+class PolicyConformanceTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.egress = json.loads((ROOT / "policies" / "v1" / "egress-matrix.json").read_text())
+        cls.action = json.loads((ROOT / "policies" / "v1" / "action-policy.json").read_text())
+
+    def test_egress_public_requires_every_gate(self):
+        request = {
+            "payload_classification": "public", "destination_type": "ai_provider",
+            "purpose": "public documentation research", "destination_registered": True,
+            "purpose_allowlisted": True, "minimized": True, "policy_current": True,
+            "audit_ready": True,
+        }
+        self.assertEqual(evaluate_egress(self.egress, request)[0], "allow")
+        for field in ("destination_registered", "purpose_allowlisted", "minimized", "policy_current", "audit_ready"):
+            broken = dict(request)
+            broken[field] = False
+            self.assertEqual(evaluate_egress(self.egress, broken)[0], "deny", field)
+
+    def test_egress_unknown_and_restricted_always_deny(self):
+        base = {"destination_type": "ai_provider", "purpose": "test", "minimized": True}
+        for classification in ("unknown", "restricted"):
+            request = dict(base, payload_classification=classification)
+            self.assertEqual(evaluate_egress(self.egress, request)[0], "deny")
+        request = dict(base, payload_classification="public", destination_type="unknown")
+        self.assertEqual(evaluate_egress(self.egress, request)[0], "deny")
+
+    def test_egress_internal_and_confidential_require_explicit_gates(self):
+        internal = {
+            "payload_classification": "internal", "destination_type": "website", "purpose": "approved",
+            "explicit_destination_purpose_rule": True, "minimized": True,
+            "policy_current": True, "audit_ready": True,
+        }
+        self.assertEqual(evaluate_egress(self.egress, internal)[0], "allow")
+        confidential = {
+            "payload_classification": "confidential", "destination_type": "ai_provider", "purpose": "approved",
+            "recipient_purpose_authorized": True, "minimized": True, "approval_valid": True,
+            "policy_current": True, "audit_ready": True,
+        }
+        self.assertEqual(evaluate_egress(self.egress, confidential)[0], "allow")
+        confidential["owner_reserved"] = True
+        self.assertEqual(evaluate_egress(self.egress, confidential)[0], "deny")
+        confidential["owner_approval_valid"] = True
+        self.assertEqual(evaluate_egress(self.egress, confidential)[0], "allow")
+
+    def test_new_spend_requires_exact_owner_authorization(self):
+        request = {"action_family": "new_spend_or_billable_usage", "authenticated": True, "scope_valid": True, "policy_current": True}
+        self.assertEqual(evaluate_action(self.action, request)[0], "deny")
+        request["owner_authorization"] = {
+            "provider": "provider-x", "product": "api", "purpose": "approved task",
+            "ceiling": "10 USD", "valid_from": "2026-12-31T00:00:00Z", "valid_until": "2027-01-01T00:00:00Z",
+        }
+        request["authorization_current"] = True
+        request["within_ceiling"] = True
+        self.assertEqual(evaluate_action(self.action, request)[0], "allow")
+        request["within_ceiling"] = False
+        self.assertEqual(evaluate_action(self.action, request)[0], "deny")
+
+    def test_reserved_actions_and_unknown_actions_fail_closed(self):
+        base = {"authenticated": True, "scope_valid": True, "policy_current": True}
+        for family in ("legal_commitment", "irreversible_high_impact_change", "change_owner_authority_or_security_policy"):
+            self.assertEqual(evaluate_action(self.action, dict(base, action_family=family))[0], "deny")
+            self.assertEqual(evaluate_action(self.action, dict(base, action_family=family, explicit_owner_authorization=True))[0], "require_approval")
+        self.assertEqual(evaluate_action(self.action, dict(base, action_family="invented.action"))[0], "deny")
+
+    def test_mutation_requires_single_writer_and_recovery(self):
+        request = {"action_family": "mutate_existing_resource", "authenticated": True, "scope_valid": True, "policy_current": True}
+        self.assertEqual(evaluate_action(self.action, request)[0], "deny")
+        request.update({"single_write_owner": True, "recovery_plan": True})
+        self.assertEqual(evaluate_action(self.action, request)[0], "require_approval")
+        request["delegated_authority_valid"] = True
+        self.assertEqual(evaluate_action(self.action, request)[0], "allow")
+
+    def test_24h_requires_delivery_proof_and_exact_deadline(self):
+        approval = {
+            "delegation_classification": "director_delegated",
+            "delivered_at": "2026-12-31T10:00:00Z",
+            "delivery_evidence": {"id": "receipt.1"},
+            "response_deadline": "2027-01-01T10:00:00Z",
+        }
+        self.assertTrue(valid_24h_delegation(approval))
+        approval["response_deadline"] = "2027-01-01T09:59:59Z"
+        self.assertFalse(valid_24h_delegation(approval))
+        approval["response_deadline"] = "2027-01-01T10:00:00Z"
+        approval["delivery_evidence"] = {}
+        self.assertFalse(valid_24h_delegation(approval))
+        approval["delivery_evidence"] = {"id": "receipt.1"}
+        approval["delegation_classification"] = "owner_reserved"
+        self.assertFalse(valid_24h_delegation(approval))
+
