@@ -100,3 +100,17 @@ Every implementation handoff must include:
 - commit SHA when committed.
 
 A task is not complete merely because code was written.
+
+## 3A. Phase 0 governing specifications
+
+Before changing the relevant area, read and follow:
+- `docs/contracts/CHANGE_GOVERNANCE_CONTRACT.md` for research, improvement and change authority;
+- `docs/contracts/PORTFOLIO_SCHEDULING_CONTRACT.md` for capacity, prioritization and single-writer ownership;
+- `docs/contracts/QUALITY_ASSURANCE_CONTRACT.md` for evidence, acceptance and performance management;
+- `docs/architecture/THREAT_MODEL.md` for security scenarios and control ownership;
+- `docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md` for environment, rollback and operational gates;
+- `docs/architecture/PROVIDER_INTEGRATION_FEASIBILITY.md` for provider qualification;
+- `docs/governance/DATA_RETENTION_POLICY.md` for data lifecycle;
+- `docs/decisions/2026-12-31-cap-v1-protocol-decisions.md` for CAP v1.0 semantics.
+
+A reference conformance test is not runtime enforcement. Never mark a runtime security or operational control as deployed based only on a schema, policy fixture, document or pure reference evaluator.
