@@ -46,7 +46,7 @@ Read [POSTLAIN Office Canonical Context](docs/POSTLAIN_OFFICE_CONTEXT.md) first 
 
 ## Phase 0 audit
 
-The current documentation and governance consistency review is recorded in [Phase 0 Architecture and Governance Audit](docs/audits/PHASE_0_ARCHITECTURE_GOVERNANCE_AUDIT.md). The report lists evidence-backed gaps and the proposed reconciliation order. Phase 0 remains in progress until its exit criteria are verified.
+The Phase 0 design baseline received an independent **CONDITIONAL PASS**. Runtime controls were explicitly not certified by that review. See the [Phase 0 Architecture and Governance Audit](docs/audits/PHASE_0_ARCHITECTURE_GOVERNANCE_AUDIT.md), [Independent Review](docs/audits/PHASE_0_INDEPENDENT_REVIEW.md), and [Phase 0 Traceability Matrix](docs/audits/PHASE_0_TRACEABILITY_MATRIX.md).
 
 ## Governance
 
@@ -81,11 +81,15 @@ Implementation must not begin until the architecture and contracts have been rev
 
 ## Current status
 
-This repository begins with the architecture and contract baseline. No production runtime, provider integration, Cloudflare resource, or agent-to-agent capability is claimed to exist yet.
+Phase 0 design/governance baseline: independent **CONDITIONAL PASS**. Phase 1 runtime foundation source and local tests are now present under `runtime/`; they are not deployed or production-qualified. No provider integration, Cloudflare resource, or agent-to-agent capability is claimed to exist.
 
 
 Contract and policy conformance tests are automated in [GitHub Actions](.github/workflows/contract-conformance.yml), running on relevant changes to schemas, policies, tests, and dependency pins.
 
+
+## Phase 1 runtime foundation
+
+See [Phase 1 Runtime Foundation](docs/decisions/2026-12-31-phase-1-runtime-foundation.md) and the [runtime implementation notes](runtime/README.md). The current slice provides signed-principal verification, server-side action policy, composed egress checks, D1 migration baseline, CAO hold reads, and fail-closed audit writes. Permit lifecycle and external execution remain unimplemented.
 
 ## Phase 0 supporting specifications
 
@@ -96,7 +100,7 @@ Contract and policy conformance tests are automated in [GitHub Actions](.github/
 - [Deployment and Operations Model](docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md)
 
 
-Independent sign-off is prepared in the [Phase 0 Independent Review Packet](docs/audits/PHASE_0_INDEPENDENT_REVIEW_PACKET.md). Formal Phase 0 acceptance remains blocked until a reviewer other than the author returns the required attestation.
+The independent review result is recorded in [Phase 0 Independent Review](docs/audits/PHASE_0_INDEPENDENT_REVIEW.md). Its conditional findings remain mandatory runtime acceptance gates.
 
 
 The [Phase 0 Finding-to-Evidence Traceability Matrix](docs/audits/PHASE_0_TRACEABILITY_MATRIX.md) maps every original audit finding to its reconciled documents, tests and later runtime gates.
