@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/cap-envelope.schema.json",
+  "title": "CAP Envelope",
+  "type": "object",
+  "properties": {
+    "protocol_version": {
+      "const": "1.0"
+    },
+    "message_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "message_type": {
+      "type": "string",
+      "pattern": "^[a-z]+([.][a-z_]+)+$"
+    },
+    "organization_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "sender": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "recipient": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "type": {
+          "enum": [
+            "agent",
+            "role",
+            "room",
+            "service"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    "conversation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "correlation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "causation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "created_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "expires_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 200
+    },
+    "payload": {
+      "type": "object"
+    },
+    "context_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ref"
+      }
+    },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ref"
+      }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9][a-z0-9.-]*$"
+      }
+    }
+  },
+  "required": [
+    "protocol_version",
+    "message_id",
+    "message_type",
+    "organization_id",
+    "sender",
+    "recipient",
+    "correlation_id",
+    "created_at",
+    "payload"
+  ],
+  "additionalProperties": false
+}
