@@ -1,6 +1,6 @@
 # Contract schemas v1
 
-This directory contains versioned JSON Schema Draft 2020-12 contracts. The initial set covers CAP envelopes, agents, tasks, memory, approvals, policy decisions, egress decisions, execution records, and audit events.
+This directory contains versioned JSON Schema Draft 2020-12 contracts. The initial set covers CAP envelopes, agents, tasks, memory, approvals, policy decisions, egress decisions, execution records, broker permits, execution receipts, independent verification records, CAO findings, and audit events.
 
 ## Compatibility rules
 
@@ -18,7 +18,7 @@ Install `requirements-dev.txt`, then run:
 python -m unittest discover -s tests -v
 ```
 
-The test suite checks schema meta-validity, local references, representative positive and negative instances, no-spend denial representation, fail-closed egress representation, and the 24-hour delivery anchor.
+The test suite checks schema meta-validity, local references, representative positive and negative instances, no-spend denial representation, fail-closed egress representation, the 24-hour delivery anchor, broker permit binding, expiry/replay rejection, scope and principal binding, policy freshness, CAO holds, idempotency, and exact Owner spend authorization.
 
 ## Explicitly deferred protocol decisions
 
