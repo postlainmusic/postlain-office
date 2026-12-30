@@ -83,6 +83,14 @@
     "missing_approval",
     "revoked_approval",
     "credential_invalid",
-    "precondition_failed"
+    "precondition_failed",
+    "active_cao_hold",
+    "permit_expired_or_replayed",
+    "request_digest_mismatch",
+    "credential_scope_invalid",
+    "idempotency_conflict",
+    "single_writer_conflict",
+    "independent_verification_missing",
+    "resource_capacity_exhausted"
   ]
 }
