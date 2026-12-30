@@ -323,3 +323,8 @@ The original findings F-01 through F-12 have now been reconciled at the architec
 ## 7E. Independent review handoff
 
 The complete independent review scope and required attestation format are prepared in `docs/audits/PHASE_0_INDEPENDENT_REVIEW_PACKET.md`. The review packet explicitly requires a reviewer other than the author, maps all 12 original findings to review questions, and separates Phase 0 design readiness from later runtime gates. No independent attestation has been received; the formal acceptance checkbox remains open.
+
+
+## 7F. Finding traceability
+
+The [Phase 0 Finding-to-Evidence Traceability Matrix](PHASE_0_TRACEABILITY_MATRIX.md) maps F-01 through F-12 to their reconciled design documents, reference tests and later runtime gates. It prevents the Phase 0 design work from being confused with production enforcement.
