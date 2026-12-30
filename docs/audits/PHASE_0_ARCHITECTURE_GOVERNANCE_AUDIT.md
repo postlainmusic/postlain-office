@@ -269,3 +269,10 @@ The following paths were reviewed on `main` on the audit date:
 | `docs/contracts/APPROVAL_CONTRACT.md` | Approval lifecycle |
 | `docs/quality/ACCEPTANCE_CRITERIA.md` | Readiness and release gates |
 
+
+
+## Policy conformance CI result (2026-12-31)
+
+The first CI run exposed two harness defects: unittest discovery did not match the original filename, and local shared-schema references were not registered for offline resolution. Both defects were corrected. The latest GitHub Actions run for commit `c8401666c1366d92feb0787779a8a718b367c704` completed successfully: **16 tests ran, 0 failures, 0 errors**. The workflow installs the pinned `jsonschema==4.26.0` dependency and executes schema plus policy conformance tests on GitHub-hosted runners.
+
+This result verifies the current structural schemas and pure reference policy evaluator test cases. It does not prove production runtime enforcement, broker isolation, external provider behavior, or independent CAO operation. Phase 0 remains open pending runtime boundary design/conformance and independent review.
