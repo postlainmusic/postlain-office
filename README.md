@@ -1,0 +1,72 @@
+# POSTLAIN Office
+
+**The shared operating environment for human-governed AI collaboration.**
+
+POSTLAIN Office is the central collaboration and orchestration platform for AI agents operating across different providers and runtimes. It gives agents a shared organizational structure, communication fabric, task context, governed execution pathways, and observable workspaces.
+
+It is not a chatbot aggregator and it is not merely a model router.
+
+## Product boundaries
+
+- **POSTLAIN Office** owns the organization, shared contracts, task coordination, collaboration, memory scopes, governance, and workflow state.
+- **POSTLAIN Plugin** is the ChatGPT-facing integration and adapter.
+- **POSTLAIN MCP** is the Gemini-facing integration and adapter. It remains an independent system.
+- **Antigravity integration** will be designed only after its actual supported integration and runtime capabilities have been verified.
+- Other providers and external agents may be integrated through the common protocol.
+
+Office must not assume that every provider supports persistent background agents. It must support both live agents and session-based agents, with capability-aware scheduling.
+
+## Organizational model
+
+POSTLAIN Office uses a **Hybrid Organization**:
+
+1. The Human Owner retains ultimate authority and governance.
+2. An AI Director coordinates organization-wide priorities and resources.
+3. Project Managers coordinate project delivery.
+4. Specialist Leads coordinate domain work when useful.
+5. AI Agents collaborate directly, consult peers, challenge assumptions, and return evidence-backed work.
+
+This is a coordination hierarchy, not a hierarchy of intelligence. A Director is not presumed to be more knowledgeable than a specialist. Agents may disagree and request evidence. No agent may grant itself permissions, approve its own gated work, or overrule the Human Owner.
+
+## Core principles
+
+- Human governance is final.
+- Contracts precede implementation.
+- Every consequential action is attributable, authorized, scoped, and traceable.
+- Collaboration is real and structured, not simulated by UI.
+- Shared memory is scoped, sourced, versioned, and access-controlled.
+- Multi-agent agreement is not proof. Independent evidence and verification are required.
+- Provider capabilities are discovered and evaluated, never assumed.
+- No completion claim without acceptance evidence.
+- Reliability, security, cost, and recovery are product requirements.
+
+## Architecture
+
+Read [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [Organization Model](docs/architecture/ORGANIZATION_MODEL.md), [Common Agent Protocol](docs/architecture/COMMON_AGENT_PROTOCOL.md), [Data Architecture](docs/architecture/DATA_ARCHITECTURE.md), and [Security Model](docs/architecture/SECURITY_MODEL.md).
+
+Contracts are defined in [Agent Contract](docs/contracts/AGENT_CONTRACT.md), [Task Contract](docs/contracts/TASK_CONTRACT.md), [Memory Contract](docs/contracts/MEMORY_CONTRACT.md), and [Approval Contract](docs/contracts/APPROVAL_CONTRACT.md).
+
+## Delivery sequence
+
+1. Architecture and contracts.
+2. Foundation: identity, persistence, API, event infrastructure.
+3. Office Web: workspace, project rooms, agent directory, task board.
+4. First real provider integrations and agent-to-agent exchange.
+5. Organization and orchestration.
+6. Shared memory and context.
+7. Harness, approval, audit, recovery.
+8. Evaluation, reliability, security, and production hardening.
+
+Implementation must not begin until the architecture and contracts have been reviewed and their acceptance criteria are testable.
+
+## Repository rules
+
+- The canonical working branch is `main`.
+- Do not create feature branches.
+- Do not modify POSTLAIN MCP or unrelated Cloudflare resources as part of Office work.
+- Keep source code in GitHub. Office stores workflow state and references to artifacts, not unsynchronized duplicate source trees.
+- Document assumptions and unresolved decisions explicitly.
+
+## Current status
+
+This repository begins with the architecture and contract baseline. No production runtime, provider integration, Cloudflare resource, or agent-to-agent capability is claimed to exist yet.
