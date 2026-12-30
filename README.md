@@ -48,6 +48,10 @@ Read [POSTLAIN Office Canonical Context](docs/POSTLAIN_OFFICE_CONTEXT.md) first 
 
 The current documentation and governance consistency review is recorded in [Phase 0 Architecture and Governance Audit](docs/audits/PHASE_0_ARCHITECTURE_GOVERNANCE_AUDIT.md). The report lists evidence-backed gaps and the proposed reconciliation order. Phase 0 remains in progress until its exit criteria are verified.
 
+## Governance
+
+Read the [Control & Assurance Office Charter](docs/governance/CAO_CHARTER.md) for the independent assurance mandate, powers, limits, finding lifecycle, and implementation requirements.
+
 ## Architecture
 
 Read [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [Organization Model](docs/architecture/ORGANIZATION_MODEL.md), [Common Agent Protocol](docs/architecture/COMMON_AGENT_PROTOCOL.md), [Data Architecture](docs/architecture/DATA_ARCHITECTURE.md), and [Security Model](docs/architecture/SECURITY_MODEL.md).
