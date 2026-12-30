@@ -106,8 +106,8 @@ A checklist item is not complete because a document says it is complete. Each ch
 
 ## Phase 0 automation evidence
 
-- [x] Schema and policy conformance suite passed in GitHub Actions run #15 on commit 630d96865a45527d1b09545c0c815c5c4cef60bb: 41 tests, 0 failures, 0 errors.
-- [x] New Phase 0 repository consistency checks are included in the latest CI-triggering test update. The final run must be recorded before this ledger is closed.
+- [x] Complete Phase 0 schema, policy, broker, governance and repository consistency suite passed in GitHub Actions run #27 on commit 7a85fd2e2a66f008e4555233b07ad89b82227c66: 51 tests, 0 failures, 0 errors.
+- [x] Repository consistency checks validate required Phase 0 documents, the independent review packet, the finding traceability matrix, relative Markdown links and deny-by-default policy files.
 - [x] Reference evaluators cover deny-by-default egress, no-spend authorization, reserved actions, exact 24-hour delivery, broker permit binding, replay/expiry, CAO holds, single-writer ownership, capacity queueing, change classes and evidence-based quality blockers.
 - [ ] Independent architecture/security review by a reviewer other than the author, with findings and disposition recorded.
 
