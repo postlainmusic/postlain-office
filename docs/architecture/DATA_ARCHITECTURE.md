@@ -119,6 +119,33 @@ Define retention separately for messages, provider payloads, audit events, memor
 
 Do not store secrets in messages, memory, or artifacts. Sensitive values require dedicated secret-management systems and redaction from logs.
 
+## 10. Data classification and outbound transfer
+
+Confidentiality is the default. Every persisted data object and every assembled outbound context payload must carry a classification and provenance. Minimum classes:
+
+- **Public:** explicitly approved for public release.
+- **Internal:** non-public organization information; external transfer denied unless an explicit destination/purpose policy permits it.
+- **Confidential:** project, operations, personnel/agent, business, or Owner-related information; external transfer requires explicit recipient and purpose authorization.
+- **Restricted:** secrets, credentials, authentication material, private user memory, and highly sensitive Owner/financial data. Never include in model prompts, ordinary logs, or general-purpose external tool payloads.
+
+Classification is not inherited as a downgrade. A derived context payload receives the most restrictive classification of its contents unless an authorized transformation proves that sensitive fields have been removed. Unknown classification is treated as Restricted until resolved.
+
+All outbound provider prompts, context attachments, file uploads, browser submissions, webhooks, and external tool calls pass a server-side egress policy before transmission. The decision records initiating principal, task/project, recipient, purpose, source classifications, minimized fields, redaction result, approval, policy version, timestamp, and correlation ID. Store payload digests or safe references rather than copying sensitive payloads into audit logs.
+
+A transfer is denied when the recipient, purpose, classification, authorization, or policy result is unknown. User Memory remains private by default and is never included in organization/project context without explicit user authorization and policy permission.
+
+## 11. Resource and spend records
+
+Track separately:
+- resource capacity and availability;
+- included provider subscription entitlements;
+- free-tier quota and observed usage;
+- explicitly Owner-approved billable allowance;
+- estimated versus authoritative usage;
+- possible-charge and overage indicators.
+
+A task budget or available credential does not authorize spending. Billable use is denied unless a valid Owner authorization specifies provider/product, purpose, ceiling, and validity period. No automatic paid fallback or overage is allowed. Quota exhaustion or uncertain entitlement results in queue, wait, reassign, or safe failure.
+
 ## 9. Candidate infrastructure
 
 D1 may hold relational workflow and organization data. Durable Objects may coordinate realtime room state. Queues may buffer asynchronous events. R2 may store binary artifacts. Workflows may coordinate durable multi-step jobs.
