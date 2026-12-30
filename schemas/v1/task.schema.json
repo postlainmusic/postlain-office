@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/task.schema.json",
+  "title": "Task Record",
+  "type": "object",
+  "properties": {
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "organization_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 1
+    },
+    "requester": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "accountable_owner": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verification": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "description",
+          "verification"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "risk_classification": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "context_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ref"
+      }
+    },
+    "artifact_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/ref"
+      }
+    },
+    "permitted_tools": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "execution_scope": {
+      "type": "object"
+    },
+    "deadline": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "quota": {
+      "type": "object"
+    },
+    "state": {
+      "enum": [
+        "draft",
+        "ready",
+        "assigned",
+        "accepted",
+        "in_progress",
+        "submitted",
+        "under_review",
+        "declined",
+        "blocked",
+        "cancel_requested",
+        "cancelled",
+        "rejected",
+        "failed",
+        "expired"
+      ]
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": [
+    "task_id",
+    "organization_id",
+    "title",
+    "objective",
+    "requester",
+    "accountable_owner",
+    "acceptance_criteria",
+    "risk_classification",
+    "permitted_tools",
+    "state",
+    "version"
+  ],
+  "additionalProperties": false
+}
