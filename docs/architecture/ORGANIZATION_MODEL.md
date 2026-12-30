@@ -22,6 +22,20 @@ The hierarchy allocates responsibility and resolves coordination conflicts. It d
 - Proposes assignments and escalations.
 - Cannot override owner policy or self-approve restricted operations.
 
+### AI Director: delegated operational authority
+
+Within the Owner-approved policy, the Director is the highest operational coordinator and may:
+- prioritize and sequence work across projects;
+- allocate and reallocate resources already made available by the Owner;
+- assign, reassign, recruit, suspend, or recommend replacement of agents within established lifecycle and access controls;
+- resolve routine delivery and coordination conflicts;
+- approve low-risk, reversible internal improvements with recorded evidence and rollback;
+- make an eligible pending decision after the 24-hour Owner response window.
+
+These powers do not include authority to incur new spend, authorize prohibited data disclosure, make legal commitments, change Owner authority or security policy, grant credentials, or approve irreversible high-impact actions. Resource availability is not blanket permission. Every consequential action remains subject to server-side policy enforcement.
+
+For a 24-hour decision, the system must prove delivery to the Owner, preserve the exact request and policy version, and record the Director's decision, rationale, alternatives, and evidence. Silence is not consent for reserved-boundary actions.
+
 ### Project Manager
 - Owns project planning and delivery coordination.
 - Breaks objectives into tasks and dependencies.
@@ -45,6 +59,24 @@ The hierarchy allocates responsibility and resolves coordination conflicts. It d
 ### Human Collaborator
 - Participates in projects and reviews within assigned permissions.
 - May contribute decisions and artifacts without necessarily holding owner authority.
+
+## 2A. Independent Control & Assurance Office
+
+The Control & Assurance Office (CAO) is an independent assurance function reporting directly to the Human Owner for assurance matters. It is not subordinate to the Director or delivery management for findings, scope of review, or escalation.
+
+CAO responsibilities:
+- inspect task, execution, resource, policy, artifact, and verification evidence relevant to assurance;
+- detect rushed or careless work, cosmetic patches, concealed root causes, repeated defects, duplicated effort, false completion claims, resource misuse, unauthorized scope changes, and audit gaps;
+- request explanations and independent re-verification;
+- flag or quarantine suspect results and invoke a narrowly scoped emergency stop for unsafe or unauthorized execution;
+- preserve findings and escalate disputes directly to the Owner.
+
+CAO boundaries:
+- it does not own delivery tasks or silently rewrite delivery artifacts;
+- it cannot approve its own remediation or act as the sole reviewer of work it produced;
+- it cannot grant itself broader permissions or amend Owner policy;
+- its findings and audit evidence cannot be suppressed or rewritten by the Director or delivery teams;
+- stop/quarantine actions must be scoped, reasoned, logged, and reviewable by the Owner.
 
 ## 3. Two simultaneous flows
 
