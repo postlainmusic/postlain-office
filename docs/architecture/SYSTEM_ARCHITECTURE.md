@@ -116,7 +116,7 @@ This is a candidate mapping, not authorization to create resources. Verify curre
 - Recovery procedures for partially completed workflows.
 - No silent success when a downstream provider has not confirmed an action.
 
-## 10. Implementation validations still required
+## 9. Implementation validations still required
 
 - Exact authentication and organization tenancy model.
 - Provider callback and session lifecycle per adapter.
@@ -129,7 +129,7 @@ This is a candidate mapping, not authorization to create resources. Verify curre
 - Actual environment provisioning and rehearsed release/rollback procedures.
 
 
-## 9. Cross-cutting governance contracts
+## 10. Cross-cutting governance contracts
 
 - Change lifecycle and delegated approval classes: `docs/contracts/CHANGE_GOVERNANCE_CONTRACT.md`.
 - Portfolio scheduling, resource allocation, single-writer ownership and starvation prevention: `docs/contracts/PORTFOLIO_SCHEDULING_CONTRACT.md`.
