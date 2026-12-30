@@ -135,6 +135,37 @@ class Phase0GovernanceConformanceTests(unittest.TestCase):
             self.assertEqual(validate(name, {}).__class__, list)
             self.assertTrue(validate(name, {}))
 
+    def test_owner_reserved_change_schema_requires_owner_authorization_evidence(self):
+        change = {
+            "change_id": "change.reserved", "requester": {"id": "agent.director", "type": "agent"},
+            "accountable_owner": {"id": "agent.owner", "type": "agent"},
+            "scope": {"organization_id": "postlain"}, "title": "Reserved security change",
+            "hypothesis": "Change policy", "expected_outcome": "Policy updated",
+            "risk_class": "critical", "reversible": False, "blast_radius": "organization",
+            "classification": "confidential", "external_disclosure": False,
+            "resource_impact": {"new_spend_possible": False}, "test_plan": ["Security tests"],
+            "acceptance_thresholds": ["All security gates pass"], "rollback_plan": "Restore prior policy",
+            "decision_class": "C", "state": "proposed", "correlation_id": "corr.reserved"
+        }
+        self.assertTrue(validate("change-record", change))
+        change["owner_authorization_ref"] = {"id": "approval.owner.1"}
+        change["decision_actor"] = {"id": "human.owner", "type": "human"}
+        change["decided_at"] = "2026-12-31T10:00:00Z"
+        self.assertEqual(validate("change-record", change), [])
+
+    def test_portfolio_write_resource_requires_lease_owner(self):
+        allocation = {
+            "allocation_id": "allocation.write", "project_id": "project.office", "task_id": "task.write",
+            "resource_type": "agent_capacity", "requested_capacity": 1, "reserved_capacity": 1,
+            "capacity_unit": "agent_slot", "priority_factors": {"strategic_alignment": "high", "urgency": "high", "risk": "medium"},
+            "write_resource": "repo:main", "reviewer_reserved": False, "displaced_task_ids": [],
+            "decision_authority": {"id": "agent.director", "type": "agent"},
+            "decision_rationale": "Single writer", "state": "reserved", "correlation_id": "corr.write"
+        }
+        self.assertTrue(validate("portfolio-allocation", allocation))
+        allocation["write_lease_owner"] = "agent.builder"
+        self.assertEqual(validate("portfolio-allocation", allocation), [])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
