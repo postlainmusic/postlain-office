@@ -67,6 +67,10 @@ After execution, Office records actual outcome, external confirmation, side effe
 
 Authorized principals may revoke an unconsumed approval. Office must provide an emergency stop for relevant execution pathways. In-flight operations must report whether they were stopped, completed, or remain uncertain.
 
-## 8. Audit
+## 8. Machine-readable schema
+
+The structural record baseline is `schemas/v1/approval.schema.json`. It represents delivery evidence, delegated-authority classification, response deadline, and the `blocked_owner_authorization` state. Runtime must additionally verify that `response_deadline` equals server-recorded `delivered_at` plus exactly 24 hours, that the delivery evidence is authentic, and that the action remains within the Director delegation. JSON Schema validation alone does not enforce these cross-field or authorization rules.
+
+## 9. Audit
 
 Approval request, policy evaluation, decision, execution, and verification are linked by correlation identifiers and retained according to audit policy.
