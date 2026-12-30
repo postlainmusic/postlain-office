@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, FormatChecker
+from referencing import Registry, Resource
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_DIR = ROOT / "schemas" / "v1"
@@ -18,11 +19,12 @@ def load_schema(name: str) -> dict:
 
 def validate(name: str, instance: dict) -> list[str]:
     schema = load_schema(name)
-    validator = Draft202012Validator(
-        schema,
-        resolver=None,
-        format_checker=FORMAT,
+    common_schema = json.loads((SCHEMA_DIR / "common.schema.json").read_text())
+    registry = Registry().with_resource(
+        "https://postlain.com/schemas/v1/common.schema.json",
+        Resource.from_contents(common_schema),
     )
+    validator = Draft202012Validator(schema, registry=registry, format_checker=FORMAT)
     errors = sorted(validator.iter_errors(instance), key=lambda e: list(e.path))
     return [error.message for error in errors]
 
