@@ -137,3 +137,8 @@ This is a candidate mapping, not authorization to create resources. Verify curre
 - Threat scenarios and runtime control gates: `docs/architecture/THREAT_MODEL.md`.
 - Environment separation, deployment, rollback, operational ownership and provider qualification: `docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md`.
 - CAP delivery, identity, replay, ordering, pagination and cancellation semantics: `docs/decisions/2026-12-31-cap-v1-protocol-decisions.md`.
+
+
+## 10. Provider qualification
+
+Provider integration feasibility, current known limitations and the mandatory adapter qualification evidence are recorded in `docs/architecture/PROVIDER_INTEGRATION_FEASIBILITY.md`. No provider is production-qualified by research alone.
