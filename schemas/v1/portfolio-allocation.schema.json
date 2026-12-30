@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/portfolio-allocation.schema.json",
+  "title": "Portfolio Resource Allocation",
+  "type": "object",
+  "properties": {
+    "allocation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "project_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "agent_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "capability_evidence": {
+      "$ref": "common.schema.json#/$defs/evidence"
+    },
+    "resource_type": {
+      "enum": [
+        "agent_capacity",
+        "provider_quota",
+        "compute",
+        "storage",
+        "review_capacity",
+        "other"
+      ]
+    },
+    "requested_capacity": {
+      "type": "number",
+      "minimum": 0
+    },
+    "reserved_capacity": {
+      "type": "number",
+      "minimum": 0
+    },
+    "capacity_unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "availability_observed_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "quota_snapshot_ref": {
+      "$ref": "common.schema.json#/$defs/ref"
+    },
+    "priority_factors": {
+      "type": "object",
+      "properties": {
+        "strategic_alignment": {
+          "type": "string"
+        },
+        "urgency": {
+          "type": "string"
+        },
+        "dependency_value": {
+          "type": "string"
+        },
+        "risk": {
+          "type": "string"
+        },
+        "quality_expectation": {
+          "type": "string"
+        },
+        "opportunity_cost": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "strategic_alignment",
+        "urgency",
+        "risk"
+      ],
+      "additionalProperties": false
+    },
+    "write_resource": {
+      "type": "string"
+    },
+    "write_lease_owner": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "reviewer_reserved": {
+      "type": "boolean"
+    },
+    "displaced_task_ids": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "decision_authority": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "decision_rationale": {
+      "type": "string",
+      "minLength": 1
+    },
+    "state": {
+      "enum": [
+        "proposed",
+        "reserved",
+        "active",
+        "queued",
+        "blocked",
+        "released",
+        "completed",
+        "cancelled"
+      ]
+    },
+    "correlation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    }
+  },
+  "required": [
+    "allocation_id",
+    "project_id",
+    "task_id",
+    "resource_type",
+    "requested_capacity",
+    "reserved_capacity",
+    "capacity_unit",
+    "priority_factors",
+    "reviewer_reserved",
+    "displaced_task_ids",
+    "decision_authority",
+    "decision_rationale",
+    "state",
+    "correlation_id"
+  ],
+  "additionalProperties": false
+}
