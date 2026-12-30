@@ -12,11 +12,11 @@ The runtime never accepts caller-supplied `authenticated`, `scope_valid`, `appro
 
 ## Authentication token profile (runtime foundation)
 
-Bearer token format is `base64url(UTF-8 JSON claims).base64url(HMAC-SHA256(payload-segment))`. Claims: `iss=postlain-office`, `aud=postlain-office-runtime`, `sub`, `type`, `org`, `projects`, `permissions`, `jti`, `exp`; optional `nbf`, `role`, and `delegated_actions`. The signing key is supplied only through the Worker secret `AUTH_HMAC_SECRET`, never source control or model context. This is a bootstrap service-token profile, not the final human Google OIDC identity integration. Key rotation, revocation registry, issuance service and asymmetric key migration are open Phase 1 gates.
+Bearer token format is `base64url(UTF-8 JSON claims).base64url(HMAC-SHA256(payload-segment))`. Claims: `iss=postlain-office`, `aud=postlain-office-runtime`, `sub`, `type`, `org`, `projects`, `permissions`, `jti`, `exp`; optional `nbf`, `role`, and `delegated_actions`. The signing key is supplied only through the Worker secret `AUTH_HMAC_SECRET`, never source control or model context. Duplicate JSON claim keys are rejected before parsing; project and permission claims must be arrays of unique non-empty strings. This is a bootstrap service-token profile, not the final human Google OIDC identity integration. Key rotation, revocation registry, issuance service and asymmetric key migration are open Phase 1 gates.
 
 ## D1
 
-Apply `migrations/0001_foundation.sql` to a D1 database before binding it as `DB`. All registry, artifact, grant, approval, lease and permit tables are deny-by-default. Rows are trusted only when written through a future authenticated administrative/control workflow; do not expose raw database writes.
+Apply `migrations/0001_foundation.sql` to a D1 database before binding it as `DB`. All registry, artifact, grant, approval, lease and permit tables are deny-by-default. Write leases and minimization attestations are keyed by organization and project scope; organization-wide scope is represented by the empty project key. Rows are trusted only when written through a future authenticated administrative/control workflow; do not expose raw database writes.
 
 ## Local verification
 
