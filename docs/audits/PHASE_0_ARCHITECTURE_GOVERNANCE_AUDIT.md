@@ -247,7 +247,9 @@ The following documentation-level remediations have been committed after the ini
 - New `docs/governance/CAO_CHARTER.md`: defines CAO mandate, detection duties, powers, independence, finding lifecycle, fairness, and implementation gates.
 - `README.md` and canonical context document map now link the audit and CAO charter.
 
-**Not yet complete:** machine-readable CAP/agent/task/memory/approval/policy/execution/evidence/audit schemas; schema validation and conformance tests; a complete egress data-classification matrix; detailed policy decision input/output contract; and independent review of the reconciled documents. No runtime control has been implemented or tested by these documentation changes.
+**Progress update:** Versioned JSON Schema Draft 2020-12 files now exist under `schemas/v1/` for the CAP envelope, agent, task, memory, approval, policy decision, egress decision, execution, audit event, and shared primitives. `tests/contract_validation.py` and `requirements-dev.txt` provide a runnable structural validation suite with representative positive/negative and governance-representation cases. `schemas/README.md` and `docs/decisions/2026-12-31-contract-schema-baseline.md` document compatibility limits and explicitly deferred protocol decisions.
+
+**Still not complete:** the test suite has not yet been executed in a clean repository environment; cross-field semantic enforcement (including server-verified delivery + exactly 24 hours), a complete executable egress classification matrix, detailed policy input contract, CI wiring, and independent review remain outstanding. No runtime control has been implemented or tested by these documentation changes.
 
 ## 8. Source snapshots
 
