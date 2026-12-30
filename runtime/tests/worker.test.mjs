@@ -7,6 +7,7 @@ test("rejects duplicate keys at every object depth", () => {
   assert.throws(() => assertNoDuplicateJsonKeys('{"outer":{"scope":1,"scope":2}}'), /duplicate_json_key/);
 });
 
-test("accepts escaped strings and distinct nested key scopes", () => {
-  assert.doesNotThrow(() => assertNoDuplicateJsonKeys('{"a":"quoted \\"word\\"","nested":{"a":1},"list":[{"a":2}]}'));
+test("accepts distinct nested key scopes and escaped strings", () => {
+  assert.doesNotThrow(() => assertNoDuplicateJsonKeys('{"a":"plain text","nested":{"a":1},"list":[{"a":2}]}'));
+  assert.doesNotThrow(() => assertNoDuplicateJsonKeys('{"a":"text with \\" escaped quote"}'));
 });

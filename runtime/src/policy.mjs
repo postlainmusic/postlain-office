@@ -63,7 +63,7 @@ export function evaluateEgress(principal, request, trusted = {}) {
   if (!Array.isArray(trusted.artifacts) || trusted.artifacts.length !== request.artifact_ids.length) return deny("artifact_metadata_missing");
 
   const classes = trusted.artifacts.map((item) => item.classification);
-  if (classes.some((value) => !(value in CLASSIFICATION_RANK))) return deny("unknown_classification");
+  if (classes.some((value) => !Object.hasOwn(CLASSIFICATION_RANK, value))) return deny("unknown_classification");
   const highest = classes.reduce((a, b) => CLASSIFICATION_RANK[a] >= CLASSIFICATION_RANK[b] ? a : b);
   if (highest === "restricted") return deny("restricted_data_egress_prohibited");
 

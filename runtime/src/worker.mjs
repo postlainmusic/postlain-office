@@ -11,7 +11,7 @@ async function readJson(request) {
   const type = request.headers.get("content-type") || "";
   if (!type.toLowerCase().startsWith("application/json")) throw new Error("content_type_must_be_json");
   const raw = await request.text();
-  if (raw.length > 65536) throw new Error("request_too_large");
+  if (new TextEncoder().encode(raw).length > 65536) throw new Error("request_too_large");
   try { assertNoDuplicateJsonKeys(raw); return JSON.parse(raw); } catch (error) { throw new Error(error instanceof Error ? error.message : "invalid_json"); }
 }
 
@@ -146,18 +146,26 @@ export default {
     }
 
     let principal;
-    let body;
     try {
       principal = await verifyBearer(request, env);
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "authentication_required";
+      return response(401, { effect: "deny", reason: code });
+    }
+
+    let body;
+    try {
       const revoked = await env.DB.prepare("SELECT 1 AS revoked FROM revoked_tokens WHERE token_id = ?1").bind(principal.tokenId).first();
       if (revoked) return response(401, { effect: "deny", reason: "token_revoked" });
+    } catch {
+      return response(503, { effect: "deny", reason: "identity_revocation_store_unavailable" });
+    }
+    try {
       body = await readJson(request);
       if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("invalid_request_object");
     } catch (error) {
       const code = error instanceof Error ? error.message : "request_rejected";
-      const status = code === "authentication_required" || code.startsWith("invalid_token") ||
-        code === "token_expired" || code === "token_not_yet_valid" || code === "invalid_token_claims" || code === "token_revoked" ? 401 : 400;
-      return response(status, { effect: "deny", reason: code });
+      return response(400, { effect: "deny", reason: code });
     }
 
     try {
