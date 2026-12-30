@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/execution-receipt.schema.json",
+  "title": "Execution Broker Receipt",
+  "type": "object",
+  "properties": {
+    "execution_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "permit_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "request_digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-fA-F0-9]{64}$"
+    },
+    "executor": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "uncertain",
+        "cancelled",
+        "quarantined"
+      ]
+    },
+    "external_operation_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "outcome_summary": {
+      "type": "string"
+    },
+    "side_effects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "$ref": "common.schema.json#/$defs/evidence"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8
+    },
+    "correlation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    }
+  },
+  "required": [
+    "execution_id",
+    "permit_id",
+    "request_digest",
+    "executor",
+    "started_at",
+    "status",
+    "outcome_summary",
+    "side_effects",
+    "evidence",
+    "idempotency_key",
+    "correlation_id"
+  ],
+  "additionalProperties": false
+}
