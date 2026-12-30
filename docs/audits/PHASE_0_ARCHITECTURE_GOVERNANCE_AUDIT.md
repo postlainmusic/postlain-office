@@ -290,3 +290,10 @@ The next contract-level increment adds four JSON Schema Draft 2020-12 records:
 `docs/contracts/POLICY_DECISION_CONTRACT.md` now specifies the permit binding and broker revalidation boundary, idempotent reconciliation for uncertain outcomes, independent verification, and CAO hold behavior. `tests/broker_conformance.py` adds pure reference tests for exact request/parameter binding, expiry, replay state, principal/executor/scope, policy freshness, approval validity, CAO holds, exact Owner spend authorization, idempotency, and required schema fields. CI discovery is widened to run every Python test module under `tests/`.
 
 **Evidence boundary:** These tests validate reference semantics only. They do not establish cryptographic permit authenticity, atomic one-time permit consumption under concurrency, transactional idempotency across external side effects, broker isolation, adapter bypass prevention, real approval revocation propagation, or a deployed CAO stop mechanism. Those remain runtime and adversarial integration requirements. Phase 0 remains open; no production runtime or Cloudflare resources have been created.
+
+
+## 7C. Broker conformance CI result (2026-12-31)
+
+GitHub Actions run **#11** completed with conclusion **success** on commit `db8736bbfb03333d84b7e25c6ea406f60c3d8d9c`. The `validate` job passed the full discovery command `python -m unittest discover -s tests -p '*.py' -v`: **27 tests ran, 0 failures, 0 errors**. The run included the new broker conformance module and all v1 schemas, including broker permit, execution receipt, verification record, and CAO finding. The subsequent commits on `main` updated the written contract, audit record, and workflow comment only; they did not change test or schema logic.
+
+This is still reference-contract evidence, not runtime security evidence. Atomic permit consumption, cryptographic trust, durable idempotency, real broker enforcement, direct-execution bypass resistance, and live CAO controls remain unimplemented and unverified.
