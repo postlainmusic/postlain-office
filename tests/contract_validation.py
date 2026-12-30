@@ -163,7 +163,7 @@ class SchemaTests(unittest.TestCase):
     def test_required_fields_and_closed_objects(self):
         for name, instance in SAMPLES.items():
             with self.subTest(schema=name):
-                self.assertTrue(validate(name, {}).strip() if False else validate(name, {}))
+                self.assertTrue(validate(name, {}))
                 invalid = dict(instance)
                 invalid["unrecognized_privilege"] = True
                 self.assertTrue(validate(name, invalid))
