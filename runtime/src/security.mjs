@@ -1,3 +1,5 @@
+import { assertNoDuplicateJsonKeys } from "./json.mjs";
+
 const encoder = new TextEncoder();
 
 function decodeBase64Url(value) {
@@ -23,7 +25,9 @@ export async function verifyBearer(request, env, nowSeconds = Math.floor(Date.no
 
   let claims;
   try {
-    claims = JSON.parse(new TextDecoder().decode(decodeBase64Url(match[1])));
+    const payload = new TextDecoder().decode(decodeBase64Url(match[1]));
+    assertNoDuplicateJsonKeys(payload);
+    claims = JSON.parse(payload);
   } catch {
     throw new Error("invalid_token_payload");
   }
@@ -36,8 +40,14 @@ export async function verifyBearer(request, env, nowSeconds = Math.floor(Date.no
   if (claims.iss !== "postlain-office" || claims.aud !== "postlain-office-runtime") throw new Error("invalid_token_audience");
   if (!Number.isInteger(claims.exp) || claims.exp <= nowSeconds) throw new Error("token_expired");
   if (claims.nbf !== undefined && (!Number.isInteger(claims.nbf) || claims.nbf > nowSeconds)) throw new Error("token_not_yet_valid");
-  if (typeof claims.sub !== "string" || !["human", "agent", "service"].includes(claims.type) ||
-      typeof claims.org !== "string" || !Array.isArray(claims.permissions) || typeof claims.jti !== "string") {
+  if (typeof claims.sub !== "string" || claims.sub.length < 1 || !["human", "agent", "service"].includes(claims.type) ||
+      typeof claims.org !== "string" || claims.org.length < 1 || !Array.isArray(claims.projects) ||
+      !claims.projects.every((value) => typeof value === "string" && value.length > 0) ||
+      new Set(claims.projects).size !== claims.projects.length || !Array.isArray(claims.permissions) ||
+      !claims.permissions.every((value) => typeof value === "string" && value.length > 0) ||
+      new Set(claims.permissions).size !== claims.permissions.length ||
+      typeof claims.jti !== "string" || claims.jti.length < 1 ||
+      (claims.delegated_actions !== undefined && (!Array.isArray(claims.delegated_actions) || !claims.delegated_actions.every((value) => typeof value === "string" && value.length > 0) || new Set(claims.delegated_actions).size !== claims.delegated_actions.length))) {
     throw new Error("invalid_token_claims");
   }
   return Object.freeze({
@@ -45,9 +55,9 @@ export async function verifyBearer(request, env, nowSeconds = Math.floor(Date.no
     type: claims.type,
     role: typeof claims.role === "string" ? claims.role : undefined,
     organizationId: claims.org,
-    projects: Array.isArray(claims.projects) ? claims.projects.filter((v) => typeof v === "string") : [],
-    permissions: claims.permissions.filter((v) => typeof v === "string"),
-    delegatedActions: Array.isArray(claims.delegated_actions) ? claims.delegated_actions.filter((v) => typeof v === "string") : [],
+    projects: claims.projects,
+    permissions: claims.permissions,
+    delegatedActions: claims.delegated_actions || [],
     tokenId: claims.jti,
   });
 }
