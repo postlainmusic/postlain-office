@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/execution.schema.json",
+  "title": "Execution Request and Result",
+  "type": "object",
+  "properties": {
+    "execution_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "principal": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "action": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string"
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "policy_decision_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "approval_request_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "idempotency_key": {
+      "type": "string",
+      "minLength": 8
+    },
+    "preconditions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "enum": [
+        "requested",
+        "authorized",
+        "started",
+        "succeeded",
+        "failed",
+        "cancel_requested",
+        "cancelled",
+        "uncertain",
+        "quarantined",
+        "denied"
+      ]
+    },
+    "started_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "finished_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "side_effects": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence": {
+      "$ref": "common.schema.json#/$defs/evidence"
+    },
+    "correlation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    }
+  },
+  "required": [
+    "execution_id",
+    "task_id",
+    "principal",
+    "action",
+    "target",
+    "parameters",
+    "status",
+    "correlation_id"
+  ],
+  "additionalProperties": false
+}
