@@ -28,3 +28,17 @@
 ## Exit status
 
 The original F-01 through F-12 design/contract findings are mapped to reconciled evidence. Formal Phase 0 acceptance remains pending the final CI result for the current main tree and the independent architecture/security review. Numeric retention periods also remain a pre-production legal/privacy approval gate; this is documented rather than guessed.
+
+
+## Internal adversarial review follow-through
+
+The internal review is recorded in [PHASE_0_INTERNAL_ADVERSARIAL_REVIEW.md](PHASE_0_INTERNAL_ADVERSARIAL_REVIEW.md). It is not an independent sign-off.
+
+| Finding | Required follow-through | Phase |
+|---|---|---|
+| IR-01 | Bind permit idempotency key to request; add mismatch denial test; runtime atomic durable idempotency remains required. | Reference test updated; runtime Phase 1 |
+| IR-02 | Validate spend authorization against trusted server-side source, exact scope, validity, revocation, currency and cumulative ceiling. | Phase 1 runtime |
+| IR-03 | Test composed PDP + egress decision path so no egress proceeds without an explicit final allow. | Phase 1 runtime |
+| IR-04 | Bind all permit identity/lifecycle fields and prove cryptographic authenticity, atomic consumption, revocation and broker-bypass resistance. | Phase 1 runtime |
+| IR-05 | Clarify audit narrative so historical initial findings are not confused with current reconciliation status. | Documentation updated |
+
