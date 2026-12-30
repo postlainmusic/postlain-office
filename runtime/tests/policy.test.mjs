@@ -40,6 +40,14 @@ test("egress derives classification from trusted artifact metadata and requires 
   assert.equal(evaluateEgress(principal, req, { ...trusted, payloadReview: null }).reason, "trusted_minimization_attestation_missing");
 });
 
+test("prototype property names are not valid data classifications", () => {
+  const req = { destination: "https://provider.example/v1", purpose: "public-docs", correlation_id: "c6", artifact_ids: ["a3"], payload_digest: "sha256:" + "c".repeat(64), scope: { organization_id: "postlain" } };
+  for (const classification of ["toString", "constructor", "__proto__"]) {
+    const trusted = { destination: { url: req.destination, enabled: 1 }, purposeAllowed: true, artifacts: [{ artifact_id: "a3", classification }], payloadReview: { state: "verified", payload_digest: req.payload_digest } };
+    assert.equal(evaluateEgress(principal, req, trusted).effect, "deny");
+  }
+});
+
 test("restricted data always blocks egress, even with an otherwise valid destination", () => {
   const req = { destination: "https://provider.example/v1", purpose: "public-docs", correlation_id: "c5", artifact_ids: ["a2"], payload_digest: "sha256:" + "b".repeat(64), scope: { organization_id: "postlain" } };
   const trusted = { destination: { url: req.destination, enabled: 1 }, purposeAllowed: true, artifacts: [{ artifact_id: "a2", classification: "restricted" }], payloadReview: { state: "verified", payload_digest: req.payload_digest } };

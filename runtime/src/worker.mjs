@@ -12,7 +12,63 @@ async function readJson(request) {
   if (!type.toLowerCase().startsWith("application/json")) throw new Error("content_type_must_be_json");
   const raw = await request.text();
   if (raw.length > 65536) throw new Error("request_too_large");
-  try { return JSON.parse(raw); } catch { throw new Error("invalid_json"); }
+  try { assertNoDuplicateJsonKeys(raw); return JSON.parse(raw); } catch (error) { throw new Error(error instanceof Error ? error.message : "invalid_json"); }
+}
+
+export function assertNoDuplicateJsonKeys(source) {
+  let index = 0;
+  const whitespace = () => { while (/\s/.test(source[index] || "")) index++; };
+  const parseString = () => {
+    const start = index++;
+    while (index < source.length) {
+      if (source[index] === "\\") { index += 2; continue; }
+      if (source[index] === '"') { index++; return JSON.parse(source.slice(start, index)); }
+      index++;
+    }
+    throw new Error("invalid_json_string");
+  };
+  const parseValue = () => {
+    whitespace();
+    if (source[index] === "{") {
+      index++;
+      whitespace();
+      const keys = new Set();
+      if (source[index] === "}") { index++; return; }
+      while (index < source.length) {
+        whitespace();
+        if (source[index] !== '"') throw new Error("invalid_json_object_key");
+        const key = parseString();
+        if (keys.has(key)) throw new Error("duplicate_json_key");
+        keys.add(key);
+        whitespace();
+        if (source[index++] !== ":") throw new Error("invalid_json_object_separator");
+        parseValue();
+        whitespace();
+        if (source[index] === "}") { index++; return; }
+        if (source[index++] !== ",") throw new Error("invalid_json_object_delimiter");
+      }
+      throw new Error("unterminated_json_object");
+    }
+    if (source[index] === "[") {
+      index++;
+      whitespace();
+      if (source[index] === "]") { index++; return; }
+      while (index < source.length) {
+        parseValue();
+        whitespace();
+        if (source[index] === "]") { index++; return; }
+        if (source[index++] !== ",") throw new Error("invalid_json_array_delimiter");
+      }
+      throw new Error("unterminated_json_array");
+    }
+    if (source[index] === '"') { parseString(); return; }
+    const start = index;
+    while (index < source.length && !/[\s,}\]]/.test(source[index])) index++;
+    if (start === index) throw new Error("invalid_json_value");
+  };
+  parseValue();
+  whitespace();
+  if (index !== source.length) throw new Error("invalid_json_trailing_content");
 }
 
 function canonical(value) {
@@ -54,15 +110,15 @@ async function egressContext(db, request) {
   ).bind(request.scope.organization_id, ...request.artifact_ids).all();
 
   const payloadReview = await db.prepare(
-    "SELECT payload_digest, state FROM payload_reviews WHERE payload_digest = ?1 AND state = 'verified' AND reviewer_service_id = 'postlain.minimizer' AND expires_at > datetime('now')"
+    "SELECT payload_digest, state FROM payload_reviews WHERE payload_digest = ?1 AND state = 'verified' AND reviewer_service_id = 'postlain.minimizer' AND julianday(expires_at) > julianday('now')"
   ).bind(request.payload_digest || "").first();
 
   const internalGrant = await db.prepare(
-    "SELECT 1 AS allowed FROM egress_grants WHERE organization_id = ?1 AND destination_url = ?2 AND purpose = ?3 AND max_classification IN ('internal','confidential') AND state = 'approved' AND expires_at > datetime('now')"
+    "SELECT 1 AS allowed FROM egress_grants WHERE organization_id = ?1 AND destination_url = ?2 AND purpose = ?3 AND max_classification IN ('internal','confidential') AND state = 'approved' AND julianday(expires_at) > julianday('now')"
   ).bind(request.scope.organization_id, request.destination, request.purpose).first();
 
   const confidentialGrant = await db.prepare(
-    "SELECT 1 AS allowed FROM egress_grants WHERE organization_id = ?1 AND destination_url = ?2 AND purpose = ?3 AND max_classification = 'confidential' AND approver_type = 'human' AND approver_role = 'owner' AND state = 'approved' AND expires_at > datetime('now')"
+    "SELECT 1 AS allowed FROM egress_grants WHERE organization_id = ?1 AND destination_url = ?2 AND purpose = ?3 AND max_classification = 'confidential' AND approver_type = 'human' AND approver_role = 'owner' AND state = 'approved' AND julianday(expires_at) > julianday('now')"
   ).bind(request.scope.organization_id, request.destination, request.purpose).first();
 
   const artifactRows = artifacts.results || [];
@@ -127,7 +183,7 @@ export default {
           approval.request_digest === requestDigest && Date.parse(approval.expires_at) > Date.now() && ((approval.approver_type === 'human' && approval.approver_role === 'owner') || (approval.approver_type === 'agent' && approval.approver_role === 'director')));
 
         const lease = body.lease_id && Number.isInteger(body.fencing_token)
-          ? await env.DB.prepare("SELECT 1 AS valid FROM write_leases WHERE resource = ?1 AND holder_id = ?2 AND lease_id = ?3 AND fencing_token = ?4 AND expires_at > datetime('now')")
+          ? await env.DB.prepare("SELECT 1 AS valid FROM write_leases WHERE resource = ?1 AND holder_id = ?2 AND lease_id = ?3 AND fencing_token = ?4 AND julianday(expires_at) > julianday('now')")
               .bind(body.resource, principal.id, body.lease_id, body.fencing_token).first()
           : null;
 
