@@ -23,7 +23,7 @@ def change_decision(change: dict) -> str:
         return "blocked_owner_authorization"
     if change.get("decision_class") == "A" and change.get("risk") == "low" and change.get("reversible") is True and change.get("rollback_verified") is True:
         return "director_may_approve"
-    if change.get("decision_class") == "B" and change.get("independent_review") is True:
+    if change.get("decision_class") == "B" and change.get("reversible") is True and change.get("rollback_verified") is True and change.get("independent_review") is True:
         return "director_plus_independent_review"
     return "insufficient_controls"
 
@@ -46,7 +46,7 @@ def schedule_decision(task: dict, capacity: dict, active_write_owners: dict) -> 
 def quality_acceptance(record: dict) -> str:
     if record.get("critical_defect") or record.get("security_or_policy_violation"):
         return "reject_blocker"
-    if not record.get("all_acceptance_criteria_pass") or not record.get("evidence_complete") or not record.get("independent_review_pass"):
+    if not record.get("all_acceptance_criteria_pass") or not record.get("evidence_complete") or not record.get("independent_review_pass") or not record.get("verifier_independent"):
         return "not_accepted"
     return "accepted"
 
@@ -73,8 +73,9 @@ class Phase0GovernanceConformanceTests(unittest.TestCase):
         self.assertEqual(change_decision(change), "blocked_owner_authorization")
 
     def test_material_reversible_change_requires_independent_review(self):
-        self.assertEqual(change_decision({"decision_class": "B", "independent_review": True}), "director_plus_independent_review")
-        self.assertEqual(change_decision({"decision_class": "B", "independent_review": False}), "insufficient_controls")
+        valid = {"decision_class": "B", "reversible": True, "rollback_verified": True, "independent_review": True}
+        self.assertEqual(change_decision(valid), "director_plus_independent_review")
+        self.assertEqual(change_decision({"decision_class": "B", "independent_review": True}), "insufficient_controls")
 
     def test_unverified_capability_or_scope_denies_scheduling(self):
         task = {"scope_authorized": True, "capability_verified": False}
@@ -99,7 +100,10 @@ class Phase0GovernanceConformanceTests(unittest.TestCase):
         self.assertEqual(quality_acceptance(record), "reject_blocker")
 
     def test_missing_evidence_or_independent_review_prevents_acceptance(self):
-        record = {"all_acceptance_criteria_pass": True, "evidence_complete": False, "independent_review_pass": True}
+        record = {"all_acceptance_criteria_pass": True, "evidence_complete": False, "independent_review_pass": True, "verifier_independent": True}
+        self.assertEqual(quality_acceptance(record), "not_accepted")
+        record["evidence_complete"] = True
+        record["verifier_independent"] = False
         self.assertEqual(quality_acceptance(record), "not_accepted")
 
     def test_change_and_allocation_schemas_validate(self):
