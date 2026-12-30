@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/agent.schema.json",
+  "title": "Agent Record",
+  "type": "object",
+  "properties": {
+    "agent_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "organization_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "provider": {
+      "type": "string",
+      "minLength": 1
+    },
+    "adapter": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provider_identity_ref": {
+      "type": "string"
+    },
+    "role": {
+      "type": "string"
+    },
+    "membership_scopes": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    },
+    "lifecycle_state": {
+      "enum": [
+        "pending",
+        "active",
+        "suspended",
+        "revoked",
+        "retired"
+      ]
+    },
+    "runtime_modes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "api",
+          "cli",
+          "ide",
+          "mcp",
+          "local",
+          "session"
+        ]
+      }
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "declared",
+              "adapter_supported",
+              "verified",
+              "unavailable",
+              "expired",
+              "revoked"
+            ]
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/$defs/evidence"
+          },
+          "constraints": {
+            "type": "object"
+          },
+          "verified_at": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          }
+        },
+        "required": [
+          "name",
+          "state"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "permitted_tools": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "owner": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "quota_policy": {
+      "type": "object"
+    },
+    "availability": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "available",
+            "busy",
+            "offline",
+            "unknown"
+          ]
+        },
+        "observed_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "agent_id",
+    "organization_id",
+    "provider",
+    "adapter",
+    "role",
+    "lifecycle_state",
+    "capabilities",
+    "permitted_tools"
+  ],
+  "additionalProperties": false
+}
