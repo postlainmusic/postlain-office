@@ -233,7 +233,23 @@ Phase 0 may be marked accepted only when all of the following are evidenced:
 
 **Current result:** The audit identified material gaps. Phase 0 is therefore **in progress**, not passed. This report records findings and proposed fixes; it does not itself authorize changes to the governing policy or production implementation.
 
-## 7. Source snapshots
+## 7A. Reconciliation progress (2026-12-31)
+
+The following documentation-level remediations have been committed after the initial audit:
+
+- `AGENTS.md`: now requires canonical context and operating policy review; records Director delegated authority, the exact 24-hour boundary, no-spend, confidential-by-default egress, CAO independence, and mandatory Policy Control Plane/Execution Broker path.
+- `ORGANIZATION_MODEL.md`: defines Director operational powers and reserved boundaries; adds the independent CAO function and its powers/limitations.
+- `SECURITY_MODEL.md`: adds data classification and egress decisions, no-spend authorization, mandatory policy/broker path, and CAO protections.
+- `DATA_ARCHITECTURE.md`: adds classification inheritance, external transfer audit requirements, and separate capacity/entitlement/free quota/approved spend records.
+- `APPROVAL_CONTRACT.md`: adds verified delivery semantics for the 24-hour clock, Director decision evidence, reserved-boundary blocking, and `blocked_owner_authorization` state.
+- `SYSTEM_ARCHITECTURE.md`: defines the mandatory proposal-to-policy-to-broker-to-verification pathway and CAO separation.
+- `ACCEPTANCE_CRITERIA.md`: adds negative tests for no-spend, 24-hour delegation, egress, CAO, execution bypass, portfolio ownership, and improvement governance.
+- New `docs/governance/CAO_CHARTER.md`: defines CAO mandate, detection duties, powers, independence, finding lifecycle, fairness, and implementation gates.
+- `README.md` and canonical context document map now link the audit and CAO charter.
+
+**Not yet complete:** machine-readable CAP/agent/task/memory/approval/policy/execution/evidence/audit schemas; schema validation and conformance tests; a complete egress data-classification matrix; detailed policy decision input/output contract; and independent review of the reconciled documents. No runtime control has been implemented or tested by these documentation changes.
+
+## 8. Source snapshots
 
 The following paths were reviewed on `main` on the audit date:
 
