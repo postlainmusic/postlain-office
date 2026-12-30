@@ -23,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: contract-conformance-phase0-${{ github.ref }}
+  group: contract-conformance-phase0-final-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
