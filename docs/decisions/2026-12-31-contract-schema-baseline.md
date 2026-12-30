@@ -21,7 +21,7 @@ The CAP envelope uses protocol version `1.0`. Its semantic protocol baseline is 
 
 ## Validation
 
-Run `python -m unittest discover -s tests -v` after installing `requirements-dev.txt`. The suite validates schemas against Draft 2020-12, resolves local references, checks representative valid/invalid instances, and exercises governance representation cases.
+Run `python -m unittest discover -s tests -p '*.py' -v` after installing `requirements-dev.txt`. The suite validates schemas against Draft 2020-12, resolves local references, checks representative valid/invalid instances, and exercises governance representation cases.
 
 ## Reconciliation status
 
