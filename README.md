@@ -82,3 +82,6 @@ Implementation must not begin until the architecture and contracts have been rev
 ## Current status
 
 This repository begins with the architecture and contract baseline. No production runtime, provider integration, Cloudflare resource, or agent-to-agent capability is claimed to exist yet.
+
+
+Contract and policy conformance tests are automated in [GitHub Actions](.github/workflows/contract-conformance.yml), running on relevant changes to schemas, policies, tests, and dependency pins.
