@@ -1,0 +1,251 @@
+# Phase 0: Architecture and Governance Audit
+
+**Audit date:** 2026-12-31  
+**Repository:** `postlainmusic/postlain-office`  
+**Audited ref:** `main`  
+**Audit type:** Documentation and contract consistency review  
+**Status:** Findings recorded; Phase 0 is not yet accepted as complete  
+**Scope:** Product vision, canonical context, operating policy, repository instructions, architecture, organization model, security/data architecture, CAP, agent/task/memory/approval contracts, and acceptance criteria.
+
+## 1. Executive result
+
+The repository has a coherent product direction and a useful conceptual architecture. The strongest foundations are provider-neutral boundaries, evidence-based completion, explicit task and approval records, scoped memory, least privilege, and a clear no-spend doctrine.
+
+However, the documents are not yet a single executable governance specification. Several recently approved operating decisions exist in the canonical context and operating policy but are not propagated into the older organization, security, approval, and acceptance documents. Some critical controls are described as principles without a testable decision rule or machine-readable contract.
+
+**Decision:** Do not begin broad runtime implementation yet. First reconcile the documented authority model and define the missing enforceable contracts and acceptance tests. This is a documentation/contract readiness finding, not a claim that the architecture is fundamentally unusable.
+
+## 2. Audit method and evidence
+
+The audit read the current `main` versions of:
+
+- `README.md`
+- `AGENTS.md`
+- `ARCHITECTURE.md`
+- `docs/POSTLAIN_OFFICE_CONTEXT.md`
+- `docs/decisions/2026-12-31-operating-policy.md`
+- `docs/vision/PRODUCT_VISION.md`
+- `docs/architecture/SYSTEM_ARCHITECTURE.md`
+- `docs/architecture/ORGANIZATION_MODEL.md`
+- `docs/architecture/SECURITY_MODEL.md`
+- `docs/architecture/DATA_ARCHITECTURE.md`
+- `docs/architecture/COMMON_AGENT_PROTOCOL.md`
+- `docs/contracts/AGENT_CONTRACT.md`
+- `docs/contracts/TASK_CONTRACT.md`
+- `docs/contracts/MEMORY_CONTRACT.md`
+- `docs/contracts/APPROVAL_CONTRACT.md`
+- `docs/quality/ACCEPTANCE_CRITERIA.md`
+- `docs/research/HARNESS_ADJACENT_PRACTICES.md`
+
+The repository tree was inspected recursively. This review did not execute application code, create infrastructure, test provider integrations, or validate live Cloudflare entitlements.
+
+## 3. Findings
+
+### F-01: Director's delegated operating authority is under-specified in the organization model
+
+**Severity:** High  
+**Evidence:**
+- Canonical context §2 and §3 grant the Director the highest practical operational autonomy over resources already made available by the Owner, within policy.
+- Operating Policy defines the delegated authority and reserved boundaries.
+- `docs/architecture/ORGANIZATION_MODEL.md` describes the Director mainly as translating objectives, coordinating projects, detecting conflicts, and proposing assignments/escalations. It does not explicitly define autonomous operational decisions, resource allocation, agent lifecycle authority, or the limits of that authority.
+
+**Risk:** Implementers may build a Director that repeatedly asks the Owner for routine decisions or cannot allocate available resources, contrary to the agreed operating model. Alternatively, broad authority may be inferred without a precise boundary.
+
+**Required reconciliation:** Amend the organization model to define delegated operational powers, allowed routine decisions, mandatory records, and reserved Owner decisions. Explicitly state that operational authority does not grant financial authority, credential authority, policy-edit authority, or permission to bypass the Policy Control Plane.
+
+### F-02: The 24-hour Owner response rule is not represented in the approval contract
+
+**Severity:** High  
+**Evidence:**
+- Canonical context §6 and Operating Policy define a 24-hour decision rule after a request has been delivered, with explicit reserved boundaries.
+- `docs/contracts/APPROVAL_CONTRACT.md` defines pending/approved/rejected/expired/etc. but has no delivered-at timestamp semantics, 24-hour delegation transition, eligibility check, or explicit reserved-boundary outcome.
+- `AGENTS.md` says “Human Approval (when required)” but does not explain the delegation rule.
+
+**Risk:** Different components may treat silence as either permanent blocking or blanket consent. Both violate the agreed policy.
+
+**Required reconciliation:** Add explicit approval request delivery evidence, server-recorded delivery time, exact decision scope, timeout/delegation eligibility, Director decision record, rationale, and blocked-reserved-boundary state. Silence must never authorize spend, prohibited disclosure, legal commitments, irreversible high-impact changes, or changes to Owner authority/security policy.
+
+### F-03: Confidentiality and external data-egress controls are principles, not an enforceable contract
+
+**Severity:** Critical  
+**Evidence:**
+- Canonical context §5 and Operating Policy require confidential-by-default handling and classify provider prompts/tool calls as external disclosure.
+- `SECURITY_MODEL.md` covers trust boundaries, least privilege, credentials, and data protection, but does not define a data classification taxonomy, provider-recipient policy, purpose limitation, minimization/redaction requirements, or an explicit outbound egress authorization path.
+- `DATA_ARCHITECTURE.md` lists scopes and retention but does not define classification levels or egress decisions.
+
+**Risk:** Sensitive company, project, employee/agent, or Owner information could be sent to an external provider merely because an agent needs context. The current documents do not yet specify a deterministic way to prevent this.
+
+**Required reconciliation:** Define data classes, allowed destinations and purposes, minimum-necessary context rules, redaction, explicit deny conditions, audit fields, and the server-side egress decision point. Treat every provider prompt, file upload, browser submission, and external tool call as an egress event. Unknown classification or destination must fail closed.
+
+### F-04: Independent Control & Assurance Office (CAO) is not fully represented in the architecture and acceptance criteria
+
+**Severity:** High  
+**Evidence:**
+- Canonical context §4 and Operating Policy require CAO independence from Director and delivery, direct assurance reporting to Owner, non-retaliation, evidence access, quarantine/re-verification, and bounded stop powers.
+- `SYSTEM_ARCHITECTURE.md` currently groups governance and harness into one cross-cutting layer without defining CAO as an independent function.
+- `ORGANIZATION_MODEL.md` does not define CAO.
+- `ACCEPTANCE_CRITERIA.md` has no explicit tests for independence, inability to suppress findings, quarantine, stop authority, or separation between remediation and assurance approval.
+
+**Risk:** CAO may become a subordinate reviewer controlled by delivery leadership, or a ceremonial role without independent evidence and stop powers. It may also be implemented with unsafe ability to alter or approve the work it reviews.
+
+**Required reconciliation:** Add a CAO charter and control boundary: read access to relevant evidence, narrowly scoped quarantine/stop powers, immutable findings, direct Owner escalation, no delivery write ownership, no policy self-amendment, and no self-approval of remediation. Add adversarial tests proving Director cannot suppress or rewrite findings.
+
+### F-05: No-spend doctrine is not yet expressed as an executable resource authorization model
+
+**Severity:** High  
+**Evidence:**
+- Canonical context §3 and Operating Policy prohibit new spend, paid plans, API usage, add-ons, purchases, and automatic overages without explicit CEO authorization.
+- `TASK_CONTRACT.md` includes a budget or quota field but does not distinguish included entitlement/approved existing resources from billable usage or a new financial commitment.
+- `SECURITY_MODEL.md` covers resource quotas generally but does not define a financial deny-by-default gate or provider fallback behavior.
+
+**Risk:** An agent or adapter could silently fall back from subscription quota to billable API use, or interpret a task budget as permission to incur charges.
+
+**Required reconciliation:** Separate resource capacity, subscription entitlement, free-tier quota, approved spend ceiling, and potential-charge indicators. Default every unapproved billable path to deny. Require an explicit CEO authorization bound to provider, product, amount/ceiling, period, and purpose. No 24-hour silence delegation for spend.
+
+### F-06: Machine-readable CAP and contract schemas are absent
+
+**Severity:** High  
+**Evidence:**
+- `COMMON_AGENT_PROTOCOL.md` explicitly states that the current contract is conceptual and machine-readable schemas and compatibility tests must be added before production integration.
+- Agent, task, memory, and approval contracts are prose-only.
+- `ACCEPTANCE_CRITERIA.md` already lists CAP schemas, versioning, and conformance tests as Phase 0 requirements.
+
+**Risk:** Provider adapters and runtime components may interpret IDs, states, authorization, errors, timestamps, or optional fields differently. Prose-only contracts cannot provide reliable automated conformance.
+
+**Required reconciliation:** Define versioned JSON Schemas (or an equivalently machine-checkable format) for CAP envelope and message types, task/agent/memory/approval records, policy decisions, execution requests, evidence, and audit events. Add compatibility and negative tests. Do not freeze implementation-specific schemas until transport, signing, ordering, payload limits, and error semantics are decided.
+
+### F-07: Acceptance criteria do not yet test the newly agreed operating doctrine
+
+**Severity:** High  
+**Evidence:**
+- `ACCEPTANCE_CRITERIA.md` covers identity, integrations, memory, harness, evaluation, and production readiness.
+- It does not explicitly test the 24-hour decision rule, no-spend enforcement, external data-egress denial, Director resource autonomy, CAO independence, cross-project scheduling, single active write owner, or detection of rushed/cosmetic/falsely completed work.
+
+**Risk:** The system could pass its current checklist while violating important CEO-approved operating decisions.
+
+**Required reconciliation:** Add testable cases for each agreed invariant. Each item must link to an executable test, policy fixture, audit query, or inspectable evidence record. A policy statement alone cannot satisfy the criterion.
+
+### F-08: Execution authorization and independent assurance boundaries are not yet decomposed into testable interfaces
+
+**Severity:** High  
+**Evidence:**
+- Research recommends separating Policy Decision Point, Policy Enforcement Point/Execution Broker, delivery, independent assurance, and verification.
+- `SYSTEM_ARCHITECTURE.md` describes governance and harness at a high level but does not define request/decision/execution/evidence interfaces or failure behavior.
+- `APPROVAL_CONTRACT.md` governs approvals but does not fully define deterministic policy evaluation and execution-broker behavior.
+
+**Risk:** Individual adapters or agents may directly execute consequential actions, creating bypass paths and inconsistent enforcement.
+
+**Required reconciliation:** Define one mandatory execution pathway: agent proposal → normalized action request → deterministic policy decision → required approval → scoped broker execution → independent verification → audit/evidence. Deny direct execution paths. Specify fail-closed behavior, idempotency, credential scope, revocation, preconditions, and rollback/compensation semantics.
+
+### F-09: Research and improvement governance needs a formal change lifecycle
+
+**Severity:** Medium  
+**Evidence:**
+- Canonical context and Operating Policy encourage proactive research and low-risk reversible improvements.
+- Research document recommends hypothesis, baseline, regression tests, measurements, and rollback.
+- Existing contracts do not define a change proposal/evaluation record or distinguish low-risk reversible internal improvements from reserved-boundary changes.
+
+**Risk:** Agents may either ask the Owner about every routine improvement or change critical policy/runtime behavior without sufficient review.
+
+**Required reconciliation:** Define a change record with hypothesis, scope, owner, risk, baseline, test plan, resource impact, security/licensing review, result, rollback, and approval class. Director may authorize low-risk reversible internal changes within policy. Reserved-boundary changes remain Owner-gated.
+
+### F-10: Portfolio scheduling and resource allocation lack measurable policy and audit semantics
+
+**Severity:** Medium  
+**Evidence:**
+- Canonical context §7 and Operating Policy require automatic multi-project prioritization and resource allocation.
+- `ORGANIZATION_MODEL.md` mentions shared resource coordination but not scheduling inputs, starvation prevention, priority overrides, capacity reservation, or allocation audit.
+- `ACCEPTANCE_CRITERIA.md` has no portfolio scheduling tests.
+
+**Risk:** Parallel projects may be overcommitted, starved, or scheduled based on simplistic speed/cost metrics. Resource decisions may not be explainable.
+
+**Required reconciliation:** Define scheduling inputs and constraints, including Owner Vision, strategic value, urgency, dependencies, risk, expected impact, capacity, provider quota, quality, opportunity cost, and value per resource unit. Record each allocation decision and test fairness, priority changes, and capacity exhaustion.
+
+### F-11: Security and operational readiness criteria are incomplete for the agreed confidentiality posture
+
+**Severity:** High  
+**Evidence:**
+- Security model lists major threats and a broad release gate.
+- Acceptance criteria mention security review, retention, restore, and rollback, but do not include explicit external egress tests, context poisoning tests, memory-scope non-disclosure tests, CAO tamper resistance, or provider credential exposure tests.
+
+**Risk:** A system may satisfy broad security checklist wording while missing the exact data leakage and assurance abuse cases the Owner identified.
+
+**Required reconciliation:** Add scenario-based negative tests for prompt injection, malicious tool output, context/memory poisoning, cross-project leakage, provider prompt disclosure, unauthorized file transfer, audit tampering, Director/agent privilege escalation, and attempted CAO suppression.
+
+### F-12: Repository instructions do not direct contributors to the full canonical governance context
+
+**Severity:** Medium  
+**Evidence:**
+- `README.md` directs readers to the canonical context and detailed architecture/contracts.
+- `AGENTS.md` does not require reading the canonical context or dated operating policy before changes and its authority section is materially less specific than the latest policy.
+- The harness workflow is generic and does not distinguish routine delegated decisions from reserved CEO gates.
+
+**Risk:** New contributors or agents may follow stale or incomplete instructions even though the authoritative decisions exist elsewhere.
+
+**Required reconciliation:** Make `AGENTS.md` explicitly point to and require reading the canonical context, current operating policy, and relevant contracts. Add the 24-hour delegation and reserved-boundary rule, no-spend rule, confidentiality/egress rule, CAO independence, and evidence expectations without duplicating the entire policy.
+
+## 4. Consistent foundations confirmed
+
+The following principles are mutually compatible across the reviewed documents and should be preserved:
+
+1. Human Owner retains ultimate authority and reserved decisions.
+2. Hybrid organization separates accountability from technical superiority.
+3. Provider adapters normalize external runtimes into a provider-neutral protocol.
+4. Provider capability and availability claims require evidence and freshness.
+5. Task submission is distinct from acceptance.
+6. Authentication, authorization, and execution credentials are separate.
+7. Memory is scoped and provenance-bearing; user memory is not automatically organization memory.
+8. External content is untrusted data, not organizational authority.
+9. Consequential actions require server-side authorization and traceability.
+10. GitHub is source of truth for code; Cloudflare is a proposed platform subject to validation.
+11. No broad production claim without tests and evidence.
+12. No universal provider integration promise and no assumption of always-on agents.
+
+## 5. Proposed reconciliation order
+
+Resolve dependencies in this order:
+
+1. **Authority and governance:** update Organization Model and AGENTS to match canonical policy, including Director delegation, CAO, and the 24-hour rule.
+2. **Data and security:** define classification, external egress, confidentiality, spend/resource controls, and threat scenarios.
+3. **Execution control:** define policy decision and execution broker interfaces, with deny-by-default behavior.
+4. **Contracts:** define machine-readable CAP, task, agent, memory, approval, policy-decision, execution, evidence, and audit schemas.
+5. **Acceptance:** map every approved invariant to executable tests and evidence.
+6. **Architecture:** update system/data architecture diagrams and component boundaries after the contracts are clear.
+7. **Implementation readiness review:** independently verify document consistency, schema validation, threat-model coverage, and testability before Phase 1.
+
+Do not select or deploy a heavyweight framework during this reconciliation. Benchmark candidates against the zero-new-spend and Cloudflare-first constraints only after the required interfaces and workload are clear.
+
+## 6. Phase 0 exit criteria
+
+Phase 0 may be marked accepted only when all of the following are evidenced:
+
+- [ ] Canonical authority model and repository instructions are consistent.
+- [ ] Director's delegated authority and reserved Owner decisions are explicit.
+- [ ] The 24-hour rule has precise event, timestamp, eligibility, and blocked-boundary semantics.
+- [ ] CAO independence, powers, limitations, and escalation are explicit and testable.
+- [ ] Data classification and external egress policy are explicit and testable.
+- [ ] No-spend enforcement is explicit, including no silent paid fallback or overage.
+- [ ] Execution policy and broker boundaries are explicit.
+- [ ] Machine-readable schemas and conformance tests exist for the agreed contracts.
+- [ ] Acceptance criteria cover the newly agreed operating invariants.
+- [ ] Architecture, contracts, and acceptance criteria have no unresolved material contradictions.
+- [ ] An independent review has checked the reconciled documents.
+
+**Current result:** The audit identified material gaps. Phase 0 is therefore **in progress**, not passed. This report records findings and proposed fixes; it does not itself authorize changes to the governing policy or production implementation.
+
+## 7. Source snapshots
+
+The following paths were reviewed on `main` on the audit date:
+
+| Path | Role |
+|---|---|
+| `AGENTS.md` | Contributor and harness rules |
+| `docs/POSTLAIN_OFFICE_CONTEXT.md` | Canonical long-lived context |
+| `docs/decisions/2026-12-31-operating-policy.md` | Approved operating policy |
+| `docs/architecture/ORGANIZATION_MODEL.md` | Roles and authority |
+| `docs/architecture/SECURITY_MODEL.md` | Security boundaries |
+| `docs/architecture/DATA_ARCHITECTURE.md` | Data and memory domains |
+| `docs/architecture/COMMON_AGENT_PROTOCOL.md` | Provider-neutral protocol |
+| `docs/contracts/APPROVAL_CONTRACT.md` | Approval lifecycle |
+| `docs/quality/ACCEPTANCE_CRITERIA.md` | Readiness and release gates |
+
