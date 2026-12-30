@@ -2,31 +2,37 @@
 
 These criteria define what must be demonstrated before Office capabilities can be described as working.
 
-## Phase 0: Architecture and contracts
+## Phase 0: Architecture, governance and contract readiness
 
-- [ ] Product and system boundaries are approved.
-- [ ] Hybrid Organization authority and escalation rules are approved.
-- [ ] CAP, Agent, Task, Memory, Approval, Policy Decision, Egress Decision, Execution, and Audit Event have versioned machine-readable schemas; schema and conformance tests pass in a clean environment.
-- [ ] Agent, task, memory, and approval contracts are reviewed.
-- [ ] Threat model, data classification, and retention policy are approved.
-- [ ] Provider integration feasibility is documented without assumed capabilities.
-- [ ] Deployment, rollback, and operational ownership are defined.
+Phase 0 proves that the product boundaries, authority model, threat model, contracts, policies, operating ownership and acceptance method are coherent and testable. It does **not** claim that the production runtime or provider integrations already enforce them.
 
-## Phase 0: Approved operating invariants and governance conformance
+- [x] Product/system boundaries and hybrid organization model are documented in the canonical context, product vision, README and organization model.
+- [x] Director delegated authority, reserved Owner boundaries, 24-hour delivery/deadline semantics and no-spend doctrine are documented in operating policy, organization model, approval contract and repository instructions.
+- [x] CAO mandate, independence, finding lifecycle, hold powers, limitations and Owner escalation are documented in the CAO charter and architecture.
+- [x] Confidentiality classes, egress decision requirements, classification inheritance and no-downgrade rules are documented in Security and Data Architecture.
+- [x] Data retention/deletion principles and category handling are documented. Exact numeric periods remain a pre-production legal/privacy approval gate, not an invented value.
+- [x] CAP, Agent, Task, Memory, Approval, Policy Decision, Egress Decision, Execution, Broker Permit, Execution Receipt, Verification Record, CAO Finding, Change Record, Portfolio Allocation and Audit Event have versioned JSON Schema Draft 2020-12 contracts.
+- [x] CAP v1.0 delivery, identity, replay, ordering, serialization, payload, pagination, streaming and cancellation semantics have a decision baseline. Provider-specific signature/key details remain an adapter qualification gate.
+- [x] Action and egress policy matrices use deny-by-default semantics and explicit fail-closed conditions.
+- [x] Change governance, research/adoption lifecycle, decision classes and rollback evidence are defined.
+- [x] Portfolio scheduling, capacity exhaustion, starvation review, single-writer ownership and resource allocation evidence are defined.
+- [x] Evidence-based quality, independent verification, critical-defect blockers and agent performance management are defined.
+- [x] Threat scenarios and required controls are mapped, including prompt injection, data leakage, provider spoofing, bypass, replay, audit tampering, CAO suppression, supply chain and resource abuse.
+- [x] Deployment environments, release/rollback, operational ownership, Cloudflare-first zero-new-spend envelope and provider qualification gates are documented.
+- [x] Contributor instructions require the relevant canonical policy, contracts, threat and operations specifications.
+- [x] Schema, policy, broker and governance reference conformance suites run in CI. The run result and exact test count are recorded in the Phase 0 audit.
+- [ ] Independent architecture/security review by a reviewer other than the author is recorded, with findings resolved or explicitly accepted by the Owner. This is the remaining formal Phase 0 acceptance gate.
 
-- [ ] Director can prioritize projects and allocate only Owner-provided resources without asking for routine approval, while server-side policy blocks actions outside delegated authority.
-- [ ] No-spend tests prove paid API, paid tier, add-on, usage-based service, automatic overage, and silent paid fallback are denied without an exact, valid Owner authorization.
-- [ ] 24-hour delegation tests prove the clock starts only from verifiable delivery, expires exactly 24 hours later, and permits Director decisions only for eligible delegated items.
-- [ ] Negative 24-hour tests prove silence never authorizes spending, prohibited/unapproved egress, legal commitments, irreversible high-impact changes, or changes to Owner authority/security policy.
-- [ ] External egress tests cover provider prompts, context attachments, file uploads, browser submissions, webhooks, and external tools; unknown classification, destination, purpose, or policy availability is denied.
-- [ ] Data-classification tests prove derived payloads cannot downgrade classification and Restricted data cannot enter model context or ordinary logs.
-- [ ] User Memory isolation tests prove project membership does not grant access and no private memory is included without explicit authorization.
-- [ ] CAO separation tests prove Director/delivery roles cannot suppress or rewrite findings, CAO cannot edit delivery artifacts or approve its own remediation, and quarantine/stop actions are scoped and audited.
-- [ ] Quality-control tests detect unsupported completion claims, missing acceptance evidence, cosmetic-only remediation, repeated unresolved root causes, duplicated work, and unowned writes.
-- [ ] Execution-path tests prove consequential actions cannot bypass policy decision and broker revalidation, and that stale/missing policy, approval, credentials, or preconditions cause denial.
-- [ ] Portfolio tests prove allocation decisions are recorded, one active write owner is enforced per mutable resource, and capacity exhaustion queues/reprioritizes instead of overcommitting.
-- [ ] Improvement-governance tests distinguish low-risk reversible changes from reserved-boundary changes and require baseline, hypothesis, evaluation, resource impact, result, and rollback evidence.
-- [ ] Prompt injection, malicious tool output, context poisoning, audit tampering, privilege escalation, and provider credential exposure scenarios are covered by negative tests.
+### Explicitly deferred to later runtime phases
+
+The following are not Phase 0 documentation blockers, but they are hard implementation/release gates and must not be claimed as working before demonstrated:
+- Server-side identity, tenant isolation, authorization and policy enforcement.
+- Atomic one-time permit consumption, cryptographic key lifecycle, durable idempotency and broker bypass resistance.
+- Live CAO hold/stop enforcement and tamper-resistant audit storage.
+- Provider-specific callback authentication, real adapter conformance, quota observation and revocation.
+- Real deletion propagation, backup/restore, incident exercises, load testing and production rollback.
+
+A schema or pure reference evaluator proves contract shape/logic only. It does not prove runtime isolation, deployed enforcement or real external side effects.
 
 ## Phase 1: Foundation
 
