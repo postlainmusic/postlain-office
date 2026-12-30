@@ -131,6 +131,6 @@ No provider adapter, agent, browser session, or plugin may bypass this path for 
 
 CAO receives read access to relevant audit and evidence records and narrowly scoped authority to quarantine a result or stop an unsafe/unauthorized execution. CAO findings are append-only from ordinary delivery roles. Delivery leadership cannot suppress, edit, or retaliate against findings. CAO cannot silently change delivery artifacts or approve its own remediation. Any emergency stop must record actor, reason, target, time, scope, and follow-up review.
 
-## 11. Security release gate
+## 16. Security release gate
 
 No production deployment until authentication, authorization, secrets, tenant isolation, event verification, audit, retention, incident response, backup/restore, and emergency revocation have been tested.
