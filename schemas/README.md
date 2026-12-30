@@ -15,7 +15,7 @@ This directory contains versioned JSON Schema Draft 2020-12 contracts. The initi
 Install `requirements-dev.txt`, then run:
 
 ```sh
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -p '*.py' -v
 ```
 
 The test suite checks schema meta-validity, local references, representative positive and negative instances, no-spend denial representation, fail-closed egress representation, the 24-hour delivery anchor, broker permit binding, expiry/replay rejection, scope and principal binding, policy freshness, CAO holds, idempotency, and exact Owner spend authorization.
