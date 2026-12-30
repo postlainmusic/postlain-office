@@ -136,7 +136,7 @@ export default {
           approval.request_digest === requestDigest && Date.parse(approval.expires_at) > Date.now() && ((approval.approver_type === 'human' && approval.approver_role === 'owner') || (approval.approver_type === 'agent' && approval.approver_role === 'director')));
 
         const lease = body.lease_id && Number.isInteger(body.fencing_token)
-          ? await env.DB.prepare("SELECT 1 AS valid FROM write_leases WHERE organization_id = ?1 AND project_id IS ?2 AND resource = ?3 AND holder_id = ?4 AND lease_id = ?5 AND fencing_token = ?6 AND julianday(expires_at) > julianday('now')")
+          ? await env.DB.prepare("SELECT 1 AS valid FROM write_leases WHERE organization_id = ?1 AND project_id = ?2 AND resource = ?3 AND holder_id = ?4 AND lease_id = ?5 AND fencing_token = ?6 AND julianday(expires_at) > julianday('now')")
               .bind(body.resource, principal.id, body.lease_id, body.fencing_token).first()
           : null;
 
