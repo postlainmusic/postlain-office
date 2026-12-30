@@ -1,0 +1,88 @@
+{
+  "policy_version": "0.1.0",
+  "default_effect": "deny",
+  "rules": [
+    {
+      "action_family": "read_existing_resource",
+      "effect": "allow_if_scoped",
+      "conditions": [
+        "authenticated_principal",
+        "authorized_scope",
+        "resource_read_permission"
+      ]
+    },
+    {
+      "action_family": "mutate_existing_resource",
+      "effect": "require_approval_or_delegated_authority",
+      "conditions": [
+        "authenticated_principal",
+        "authorized_scope",
+        "single_write_owner",
+        "current_policy",
+        "rollback_or_recovery_plan"
+      ]
+    },
+    {
+      "action_family": "new_spend_or_billable_usage",
+      "effect": "deny_without_owner_authorization",
+      "conditions": [
+        "exact_provider_product_purpose_ceiling_and_validity_authorization"
+      ]
+    },
+    {
+      "action_family": "external_data_egress",
+      "effect": "evaluate_egress_matrix",
+      "conditions": [
+        "known_classification",
+        "known_destination",
+        "known_purpose",
+        "minimized_payload",
+        "current_policy"
+      ]
+    },
+    {
+      "action_family": "legal_commitment",
+      "effect": "deny_without_explicit_owner_authorization",
+      "conditions": [
+        "exact_terms_and_counterparty",
+        "explicit_owner_authorization"
+      ]
+    },
+    {
+      "action_family": "irreversible_high_impact_change",
+      "effect": "deny_without_explicit_owner_authorization",
+      "conditions": [
+        "impact_assessment",
+        "rollback_or_compensation_plan",
+        "explicit_owner_authorization"
+      ]
+    },
+    {
+      "action_family": "change_owner_authority_or_security_policy",
+      "effect": "deny_without_explicit_owner_authorization",
+      "conditions": [
+        "explicit_owner_authorization"
+      ]
+    }
+  ],
+  "mandatory_execution_path": [
+    "normalized_action_request",
+    "policy_decision",
+    "required_approval",
+    "broker_revalidation",
+    "scoped_execution",
+    "independent_verification",
+    "audit_evidence"
+  ],
+  "fail_closed_conditions": [
+    "policy_unavailable",
+    "policy_version_stale",
+    "unknown_action",
+    "unknown_resource",
+    "missing_scope",
+    "missing_approval",
+    "revoked_approval",
+    "credential_invalid",
+    "precondition_failed"
+  ]
+}
