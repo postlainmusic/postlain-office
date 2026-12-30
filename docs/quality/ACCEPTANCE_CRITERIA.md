@@ -12,6 +12,22 @@ These criteria define what must be demonstrated before Office capabilities can b
 - [ ] Provider integration feasibility is documented without assumed capabilities.
 - [ ] Deployment, rollback, and operational ownership are defined.
 
+## Phase 0: Approved operating invariants and governance conformance
+
+- [ ] Director can prioritize projects and allocate only Owner-provided resources without asking for routine approval, while server-side policy blocks actions outside delegated authority.
+- [ ] No-spend tests prove paid API, paid tier, add-on, usage-based service, automatic overage, and silent paid fallback are denied without an exact, valid Owner authorization.
+- [ ] 24-hour delegation tests prove the clock starts only from verifiable delivery, expires exactly 24 hours later, and permits Director decisions only for eligible delegated items.
+- [ ] Negative 24-hour tests prove silence never authorizes spending, prohibited/unapproved egress, legal commitments, irreversible high-impact changes, or changes to Owner authority/security policy.
+- [ ] External egress tests cover provider prompts, context attachments, file uploads, browser submissions, webhooks, and external tools; unknown classification, destination, purpose, or policy availability is denied.
+- [ ] Data-classification tests prove derived payloads cannot downgrade classification and Restricted data cannot enter model context or ordinary logs.
+- [ ] User Memory isolation tests prove project membership does not grant access and no private memory is included without explicit authorization.
+- [ ] CAO separation tests prove Director/delivery roles cannot suppress or rewrite findings, CAO cannot edit delivery artifacts or approve its own remediation, and quarantine/stop actions are scoped and audited.
+- [ ] Quality-control tests detect unsupported completion claims, missing acceptance evidence, cosmetic-only remediation, repeated unresolved root causes, duplicated work, and unowned writes.
+- [ ] Execution-path tests prove consequential actions cannot bypass policy decision and broker revalidation, and that stale/missing policy, approval, credentials, or preconditions cause denial.
+- [ ] Portfolio tests prove allocation decisions are recorded, one active write owner is enforced per mutable resource, and capacity exhaustion queues/reprioritizes instead of overcommitting.
+- [ ] Improvement-governance tests distinguish low-risk reversible changes from reserved-boundary changes and require baseline, hypothesis, evaluation, resource impact, result, and rollback evidence.
+- [ ] Prompt injection, malicious tool output, context poisoning, audit tampering, privilege escalation, and provider credential exposure scenarios are covered by negative tests.
+
 ## Phase 1: Foundation
 
 - [ ] Human identity and organization membership are enforced server-side.
