@@ -318,3 +318,8 @@ The original findings F-01 through F-12 have now been reconciled at the architec
 **Test evidence:** GitHub Actions run #15 on commit `630d96865a45527d1b09545c0c815c5c4cef60bb` passed **41 tests, 0 failures, 0 errors**. Run #18 was triggered for the additional repository consistency tests and is pending at the time of this report update; its result must be appended after completion.
 
 **Formal acceptance still open:** The documents and reference suites have not yet received an independent architecture/security review by a reviewer other than the author. This is the one remaining Phase 0 sign-off item. It must not be waived or represented as completed by self-review.
+
+
+## 7E. Independent review handoff
+
+The complete independent review scope and required attestation format are prepared in `docs/audits/PHASE_0_INDEPENDENT_REVIEW_PACKET.md`. The review packet explicitly requires a reviewer other than the author, maps all 12 original findings to review questions, and separates Phase 0 design readiness from later runtime gates. No independent attestation has been received; the formal acceptance checkbox remains open.
