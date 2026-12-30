@@ -40,6 +40,8 @@ class RepositoryConsistencyTests(unittest.TestCase):
             "docs/architecture/PROVIDER_INTEGRATION_FEASIBILITY.md",
             "docs/governance/CAO_CHARTER.md",
             "docs/governance/DATA_RETENTION_POLICY.md",
+            "docs/audits/PHASE_0_INDEPENDENT_REVIEW_PACKET.md",
+            "docs/audits/PHASE_0_TRACEABILITY_MATRIX.md",
         ]
         missing = [item for item in required if not (ROOT / item).is_file()]
         self.assertEqual(missing, [])
