@@ -127,3 +127,13 @@ This is a candidate mapping, not authorization to create resources. Verify curre
 - Artifact size, storage, and lifecycle rules.
 - Agent identity proof and provider event verification.
 - Deployment environments and release/rollback process.
+
+
+## 9. Cross-cutting governance contracts
+
+- Change lifecycle and delegated approval classes: `docs/contracts/CHANGE_GOVERNANCE_CONTRACT.md`.
+- Portfolio scheduling, resource allocation, single-writer ownership and starvation prevention: `docs/contracts/PORTFOLIO_SCHEDULING_CONTRACT.md`.
+- Evidence-based completion, performance management and CAO finding controls: `docs/contracts/QUALITY_ASSURANCE_CONTRACT.md`.
+- Threat scenarios and runtime control gates: `docs/architecture/THREAT_MODEL.md`.
+- Environment separation, deployment, rollback, operational ownership and provider qualification: `docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md`.
+- CAP delivery, identity, replay, ordering, pagination and cancellation semantics: `docs/decisions/2026-12-31-cap-v1-protocol-decisions.md`.
