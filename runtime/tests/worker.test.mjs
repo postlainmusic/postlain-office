@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { assertNoDuplicateJsonKeys } from "../src/worker.mjs";
+import { assertNoDuplicateJsonKeys } from "../src/json.mjs";
 
 test("rejects duplicate keys at every object depth", () => {
   assert.throws(() => assertNoDuplicateJsonKeys('{"action":"read","action":"write"}'), /duplicate_json_key/);
