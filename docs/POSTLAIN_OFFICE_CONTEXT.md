@@ -195,6 +195,7 @@ These are design and policy artifacts. They do **not** mean the runtime, provide
 
 Before production implementation, close the architecture gates: machine-readable schemas and conformance tests; identity/session binding; threat model and data classification; deterministic authorization and egress rules; at least one real provider proof; real agent-to-agent handoff; durable recovery; zero-spend enforcement; audit/assurance; backup/restore/deletion; and release/rollback acceptance tests.
 
+- [Control & Assurance Office Charter](governance/CAO_CHARTER.md)
 ## 14. Canonical document map
 
 - [Product Vision](vision/PRODUCT_VISION.md)
