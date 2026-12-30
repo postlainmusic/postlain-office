@@ -30,11 +30,14 @@ CREATE TABLE IF NOT EXISTS egress_purpose_rules (
 );
 
 CREATE TABLE IF NOT EXISTS payload_reviews (
-  payload_digest TEXT PRIMARY KEY,
+  organization_id TEXT NOT NULL,
+  project_id TEXT NOT NULL DEFAULT '',
+  payload_digest TEXT NOT NULL,
   state TEXT NOT NULL CHECK (state IN ('pending','verified','rejected','expired')),
   reviewer_service_id TEXT NOT NULL,
   expires_at TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (organization_id, project_id, payload_digest)
 );
 
 CREATE TABLE IF NOT EXISTS egress_grants (
