@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/approval.schema.json",
+  "title": "Approval Request and Decision",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "requester": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "task_owner": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "scope": {
+      "$ref": "common.schema.json#/$defs/scope"
+    },
+    "action": {
+      "type": "string",
+      "minLength": 1
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "parameters": {
+      "type": "object"
+    },
+    "intended_effect": {
+      "type": "string"
+    },
+    "risk_classification": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "evidence": {
+      "$ref": "common.schema.json#/$defs/evidence"
+    },
+    "required_permissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reversible": {
+      "type": "boolean"
+    },
+    "rollback_plan": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expires_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "idempotency_key": {
+      "type": "string"
+    },
+    "delivered_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "delivery_channel": {
+      "type": "string"
+    },
+    "delivery_evidence": {
+      "$ref": "common.schema.json#/$defs/ref"
+    },
+    "policy_version": {
+      "type": "string"
+    },
+    "delegation_classification": {
+      "enum": [
+        "director_delegated",
+        "owner_reserved",
+        "not_delegable"
+      ]
+    },
+    "response_deadline": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "state": {
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "expired",
+        "withdrawn",
+        "revoked",
+        "consumed",
+        "execution_failed",
+        "blocked_owner_authorization"
+      ]
+    },
+    "decision": {
+      "type": "object",
+      "properties": {
+        "approver": {
+          "$ref": "common.schema.json#/$defs/principal"
+        },
+        "decided_at": {
+          "$ref": "common.schema.json#/$defs/timestamp"
+        },
+        "rationale": {
+          "type": "string"
+        },
+        "selected_outcome": {
+          "type": "string"
+        },
+        "alternatives": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "approver",
+        "decided_at",
+        "rationale"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "request_id",
+    "requester",
+    "scope",
+    "action",
+    "target",
+    "parameters",
+    "risk_classification",
+    "reason",
+    "state"
+  ],
+  "additionalProperties": false
+}
