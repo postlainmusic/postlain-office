@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://postlain.com/schemas/v1/verification-record.schema.json",
+  "title": "Independent Verification Record",
+  "type": "object",
+  "properties": {
+    "verification_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "execution_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "verifier": {
+      "$ref": "common.schema.json#/$defs/principal"
+    },
+    "independent_of_executor": {
+      "const": true
+    },
+    "result": {
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "check_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "inconclusive"
+            ]
+          },
+          "evidence": {
+            "$ref": "common.schema.json#/$defs/evidence"
+          }
+        },
+        "required": [
+          "check_id",
+          "result"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "verified_at": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "discrepancies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "correlation_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    }
+  },
+  "required": [
+    "verification_id",
+    "execution_id",
+    "verifier",
+    "independent_of_executor",
+    "result",
+    "checks",
+    "verified_at",
+    "correlation_id"
+  ],
+  "additionalProperties": false
+}
