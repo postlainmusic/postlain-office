@@ -276,3 +276,17 @@ The following paths were reviewed on `main` on the audit date:
 The first CI run exposed two harness defects: unittest discovery did not match the original filename, and local shared-schema references were not registered for offline resolution. Both defects were corrected. The latest GitHub Actions run for commit `c8401666c1366d92feb0787779a8a718b367c704` completed successfully: **16 tests ran, 0 failures, 0 errors**. The workflow installs the pinned `jsonschema==4.26.0` dependency and executes schema plus policy conformance tests on GitHub-hosted runners.
 
 This result verifies the current structural schemas and pure reference policy evaluator test cases. It does not prove production runtime enforcement, broker isolation, external provider behavior, or independent CAO operation. Phase 0 remains open pending runtime boundary design/conformance and independent review.
+
+
+## 7B. Execution Broker contract and reference conformance (2026-12-31)
+
+The next contract-level increment adds four JSON Schema Draft 2020-12 records:
+
+- `schemas/v1/broker-permit.schema.json`: short-lived, single-use permit metadata bound to request/parameter digests, principal, executor, scope, action, resource, policy version, nonce, idempotency key, and credential scope.
+- `schemas/v1/execution-receipt.schema.json`: broker outcome, external operation reference, side effects, and evidence.
+- `schemas/v1/verification-record.schema.json`: independent verifier identity, per-check outcomes, evidence, and discrepancies.
+- `schemas/v1/cao-finding.schema.json`: assurance finding, severity, hold controls, evidence, and lifecycle state.
+
+`docs/contracts/POLICY_DECISION_CONTRACT.md` now specifies the permit binding and broker revalidation boundary, idempotent reconciliation for uncertain outcomes, independent verification, and CAO hold behavior. `tests/broker_conformance.py` adds pure reference tests for exact request/parameter binding, expiry, replay state, principal/executor/scope, policy freshness, approval validity, CAO holds, exact Owner spend authorization, idempotency, and required schema fields. CI discovery is widened to run every Python test module under `tests/`.
+
+**Evidence boundary:** These tests validate reference semantics only. They do not establish cryptographic permit authenticity, atomic one-time permit consumption under concurrency, transactional idempotency across external side effects, broker isolation, adapter bypass prevention, real approval revocation propagation, or a deployed CAO stop mechanism. Those remain runtime and adversarial integration requirements. Phase 0 remains open; no production runtime or Cloudflare resources have been created.
