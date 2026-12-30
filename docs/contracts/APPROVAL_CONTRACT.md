@@ -44,7 +44,7 @@ Add the terminal or waiting outcome `blocked_owner_authorization` when a request
 
 ## 4. Decision states
 
-`pending`, `approved`, `rejected`, `expired`, `withdrawn`, `revoked`, `consumed`, and `execution_failed`.
+`pending`, `approved`, `rejected`, `expired`, `withdrawn`, `revoked`, `consumed`, `execution_failed`, and `blocked_owner_authorization`.
 
 A decision records approver identity, timestamp, scope, policy version, decision, and rationale. Approval is bound to the exact action parameters and target. Material changes require a new approval.
 
