@@ -36,6 +36,22 @@ Approved integrations with GitHub, Cloudflare, files, APIs, and other external s
 ### 2.8 Infrastructure
 Proposed Cloudflare Workers, Durable Objects, D1, R2, Queues, and Workflows. Exact service allocation must be validated against workload, limits, failure modes, and current platform capabilities before implementation.
 
+## 2A. Mandatory policy and execution pathway
+
+The Governance and Harness layer must expose a deterministic Policy Decision Point and a separately controlled Execution Broker. All consequential actions use this path:
+
+`proposal → normalized action request → policy decision → required approval → broker revalidation → scoped execution → independent verification → audit/evidence`
+
+The Policy Decision Point evaluates authenticated principal, organization/project/task scope, data classification and egress recipient/purpose, risk, resource and spend implications, permissions, policy version, preconditions, and approval state. The broker is the only component permitted to perform consequential external actions. It revalidates the decision and approval immediately before execution and uses scoped credentials, allowlists, idempotency, timeouts, rate limits, cancellation, and rollback/compensation where supported.
+
+A model's reasoning, peer consensus, manager message, task assignment, or provider-side tool permission is not an authorization decision. Missing or stale policy, unknown classification, absent approval, uncertain spend, or unavailable verification must fail closed. No adapter may create a direct execution bypass.
+
+## 2B. Independent Control & Assurance Office
+
+CAO is a logically and operationally independent assurance function reporting directly to the Human Owner for assurance matters. It is separate from Director and delivery ownership. CAO consumes audit events, policy decisions, resource usage, task transitions, artifact provenance, and verification evidence. It can request explanation/re-verification, flag or quarantine suspect results, and invoke a narrow emergency stop for unsafe or unauthorized execution.
+
+CAO cannot silently edit delivery artifacts, approve its own remediation, change Owner policy, or have findings suppressed by delivery leadership. Findings and stop/quarantine events must be append-oriented, attributable, and reviewable by the Owner. The implementation must enforce separation of duties, not merely show a separate CAO role in the UI.
+
 ## 3. Runtime patterns
 
 Office must support:
