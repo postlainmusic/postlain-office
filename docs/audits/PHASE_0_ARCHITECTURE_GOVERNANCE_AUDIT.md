@@ -249,7 +249,9 @@ The following documentation-level remediations have been committed after the ini
 
 **Progress update:** Versioned JSON Schema Draft 2020-12 files now exist under `schemas/v1/` for the CAP envelope, agent, task, memory, approval, policy decision, egress decision, execution, audit event, and shared primitives. `tests/contract_validation.py` and `requirements-dev.txt` provide a runnable structural validation suite with representative positive/negative and governance-representation cases. `schemas/README.md` and `docs/decisions/2026-12-31-contract-schema-baseline.md` document compatibility limits and explicitly deferred protocol decisions.
 
-**Still not complete:** the test suite has not yet been executed in a clean repository environment; cross-field semantic enforcement (including server-verified delivery + exactly 24 hours), a complete executable egress classification matrix, detailed policy input contract, CI wiring, and independent review remain outstanding. No runtime control has been implemented or tested by these documentation changes.
+**Additional progress:** `docs/contracts/POLICY_DECISION_CONTRACT.md` defines the normalized action request, PDP decision, mandatory broker path, fail-closed conditions, no-spend invariant, and CAO audit boundary. `policies/v1/action-policy.json` and `policies/v1/egress-matrix.json` provide versioned, machine-readable policy baselines with deny-by-default behavior.
+
+**Still not complete:** the test suite has not been executed in a clean repository environment; cross-field semantic enforcement (including server-verified delivery + exactly 24 hours), exhaustive policy fixtures and runtime evaluation, CI wiring, and independent review remain outstanding. The egress matrix is a policy baseline, not a deployed enforcement point. No runtime control has been implemented or tested by these documentation changes.
 
 ## 8. Source snapshots
 
