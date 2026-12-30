@@ -100,7 +100,7 @@ A checklist item is not complete because a document says it is complete. Each ch
 
 ## Policy conformance automation
 
-- [ ] GitHub Actions workflow `.github/workflows/contract-conformance.yml` completes successfully on `main`.
+- [x] GitHub Actions workflow `.github/workflows/contract-conformance.yml` completed successfully on `main` for commit `c8401666c1366d92feb0787779a8a718b367c704` (16 tests, 0 failures).
 - [ ] Egress tests deny unknown classifications, unknown destinations, restricted data, and any missing mandatory gate.
 - [ ] Spend tests deny missing, incomplete, expired, or exceeded Owner authorization.
 - [ ] Reserved action tests deny without explicit Owner authorization and require broker-side revalidation when authorization is present.
