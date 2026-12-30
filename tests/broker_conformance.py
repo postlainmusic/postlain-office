@@ -26,6 +26,12 @@ def broker_check(request: dict, permit: dict, decision: dict, runtime: dict) -> 
         return False, "permit_expired"
     if permit.get("request_digest") != digest(request):
         return False, "request_digest_mismatch"
+    if permit.get("request_id") != request.get("request_id"):
+        return False, "request_id_mismatch"
+    if permit.get("idempotency_key") != request.get("idempotency_key"):
+        return False, "idempotency_key_mismatch"
+    if permit.get("correlation_id") != request.get("correlation_id"):
+        return False, "correlation_id_mismatch"
     if permit.get("parameters_digest") != digest(request.get("parameters")):
         return False, "parameters_digest_mismatch"
     if permit.get("principal") != request.get("principal") or permit.get("executor") != runtime.get("executor"):
@@ -65,7 +71,7 @@ class BrokerConformanceTests(unittest.TestCase):
         self.executor = {"id": "service.broker", "type": "service"}
         self.scope = {"organization_id": "postlain", "project_id": "office", "task_id": "task.7"}
         self.request = {
-            "request_id": "req.7", "principal": self.principal, "scope": self.scope,
+            "request_id": "req.7", "correlation_id": "corr.7", "principal": self.principal, "scope": self.scope,
             "action": "github.contents.update", "resource": "repo:postlain-office/main/README.md",
             "parameters": {"path": "README.md", "content_digest": "sha256:" + "a" * 64},
             "idempotency_key": "idem-key-0007",
@@ -102,6 +108,17 @@ class BrokerConformanceTests(unittest.TestCase):
     def test_parameter_tampering_invalidates_permit_and_approval_binding(self):
         self.request["parameters"]["path"] = "different.md"
         self.assertEqual(self.check()[1], "request_digest_mismatch")
+
+    def test_permit_idempotency_key_must_match_request(self):
+        self.permit["idempotency_key"] = "different-key"
+        self.assertEqual(self.check()[1], "idempotency_key_mismatch")
+
+    def test_permit_request_and_correlation_ids_must_match(self):
+        self.permit["request_id"] = "different-request"
+        self.assertEqual(self.check()[1], "request_id_mismatch")
+        self.permit["request_id"] = "req.7"
+        self.permit["correlation_id"] = "different-correlation"
+        self.assertEqual(self.check()[1], "correlation_id_mismatch")
 
     def test_expired_permit_is_rejected(self):
         self.runtime["now"] = "2026-12-31T10:05:00Z"
