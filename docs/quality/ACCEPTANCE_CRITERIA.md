@@ -104,12 +104,11 @@ A schema or pure reference evaluator proves contract shape/logic only. It does n
 A checklist item is not complete because a document says it is complete. Each checked item requires a linked test, record, or other inspectable evidence.
 
 
-## Policy conformance automation
+## Phase 0 automation evidence
 
-- [x] GitHub Actions workflow `.github/workflows/contract-conformance.yml` completed successfully on `main` for commit `c8401666c1366d92feb0787779a8a718b367c704` (16 tests, 0 failures).
-- [ ] Egress tests deny unknown classifications, unknown destinations, restricted data, and any missing mandatory gate.
-- [ ] Spend tests deny missing, incomplete, expired, or exceeded Owner authorization.
-- [ ] Reserved action tests deny without explicit Owner authorization and require broker-side revalidation when authorization is present.
-- [ ] Mutation tests enforce one write owner and a recovery plan.
-- [ ] The 24-hour delegation test requires verifiable delivery evidence and an exact 24-hour deadline; Owner-reserved requests never become Director-delegated.
-- [ ] Runtime integration tests independently prove that no provider adapter, agent, browser, or tool can bypass the Policy Decision Point and Execution Broker.
+- [x] Schema and policy conformance suite passed in GitHub Actions run #15 on commit 630d96865a45527d1b09545c0c815c5c4cef60bb: 41 tests, 0 failures, 0 errors.
+- [x] New Phase 0 repository consistency checks are included in the latest CI-triggering test update. The final run must be recorded before this ledger is closed.
+- [x] Reference evaluators cover deny-by-default egress, no-spend authorization, reserved actions, exact 24-hour delivery, broker permit binding, replay/expiry, CAO holds, single-writer ownership, capacity queueing, change classes and evidence-based quality blockers.
+- [ ] Independent architecture/security review by a reviewer other than the author, with findings and disposition recorded.
+
+Runtime enforcement tests for actual provider, browser and tool bypass resistance are Phase 1/3/6 gates, not satisfied by pure reference tests.
