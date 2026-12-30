@@ -55,8 +55,8 @@ async function egressContext(db, request) {
   ).bind(request.scope.organization_id, ...request.artifact_ids).all();
 
   const payloadReview = await db.prepare(
-    "SELECT payload_digest, state FROM payload_reviews WHERE payload_digest = ?1 AND state = 'verified' AND reviewer_service_id = 'postlain.minimizer' AND julianday(expires_at) > julianday('now')"
-  ).bind(request.payload_digest || "").first();
+    "SELECT payload_digest, state FROM payload_reviews WHERE organization_id = ?1 AND project_id = ?2 AND payload_digest = ?3 AND state = 'verified' AND reviewer_service_id = 'postlain.minimizer' AND julianday(expires_at) > julianday('now')"
+  ).bind(request.scope.organization_id, request.scope.project_id ?? "", request.payload_digest || "").first();
 
   const internalGrant = await db.prepare(
     "SELECT 1 AS allowed FROM egress_grants WHERE organization_id = ?1 AND destination_url = ?2 AND purpose = ?3 AND max_classification IN ('internal','confidential') AND state = 'approved' AND julianday(expires_at) > julianday('now')"
