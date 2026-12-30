@@ -10,7 +10,7 @@
 
 The Phase 0 documentation and reference-test baseline is substantial, but this adversarial pass found several places where the reference models accept caller-supplied claims instead of independently deriving the authorization result. These are not evidence of a deployed exploit because there is no production runtime yet. They are concrete contract/test gaps that must be closed before the corresponding runtime gates can be accepted.
 
-**Decision:** Keep formal Phase 0 acceptance open pending an independent reviewer. Do not treat the 51 passing reference tests as proof of production enforcement. Carry the findings below into Phase 1 implementation and acceptance tests.
+**Decision:** Keep formal Phase 0 acceptance open pending an independent reviewer. Do not treat the earlier 51 passing reference tests as proof of production enforcement. The two added negative tests are awaiting the latest CI run. Carry the findings below into Phase 1 implementation and acceptance tests.
 
 ## 2. Scope and evidence inspected
 
@@ -34,14 +34,14 @@ This was a source-level adversarial review. It did not execute a deployed broker
 
 ## 3. Findings
 
-### IR-01: Broker reference check does not bind the permit idempotency key to the request
+### IR-01: Permit/request identity binding gap (reference-test fix committed; runtime gate remains)
 
 **Severity:** High  
-**Evidence:** `tests/broker_conformance.py::broker_check` checks the request digest, permit digest and permit state, but does not compare `permit.idempotency_key` with `request.idempotency_key`.
+**Evidence at discovery:** `broker_check` did not compare the permit idempotency key with the request. The reference check now compares request ID, idempotency key and correlation ID, with negative tests for mismatches. Commit `1232c6faed9e5385d9f03156fd33e0dd5bab9b01`.
 
 **Why it matters:** A structurally valid permit can carry a different idempotency key from the normalized request and still pass this reference check, provided the request digest is otherwise correct. A production broker must have one canonical idempotency identity across request, permit, durable ledger and external operation. A mismatch must be rejected before any side effect.
 
-**Required fix/test:** Compare the permit key to the request key and bind it into the permit digest/authorization. Add a negative test that changes only the permit idempotency key and expects denial. At runtime, enforce a unique durable constraint/atomic reservation and reconcile uncertain outcomes before retry.
+**Disposition:** Reference-test portion fixed. The permit/request key mismatch now denies, and request/correlation ID mismatch cases are covered. Remaining runtime requirement: enforce a unique durable constraint/atomic reservation and reconcile uncertain outcomes before retry.
 
 ### IR-02: Spend reference evaluator trusts precomputed authorization booleans
 
