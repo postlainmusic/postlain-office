@@ -44,6 +44,10 @@ This is a coordination hierarchy, not a hierarchy of intelligence. A Director is
 
 Read [POSTLAIN Office Canonical Context](docs/POSTLAIN_OFFICE_CONTEXT.md) first for the consolidated product vision, Owner/Director authority, no-spend doctrine, independent Control & Assurance Office, confidentiality, 24-hour delegation, portfolio scheduling, provider boundaries, research conclusions, and engineering rules. The dated [Operating Policy Decision Record](docs/decisions/2026-12-31-operating-policy.md) and [Harness-Adjacent Research](docs/research/HARNESS_ADJACENT_PRACTICES.md) preserve the detailed decisions and source-backed research.
 
+## Phase 0 audit
+
+The current documentation and governance consistency review is recorded in [Phase 0 Architecture and Governance Audit](docs/audits/PHASE_0_ARCHITECTURE_GOVERNANCE_AUDIT.md). The report lists evidence-backed gaps and the proposed reconciliation order. Phase 0 remains in progress until its exit criteria are verified.
+
 ## Architecture
 
 Read [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [Organization Model](docs/architecture/ORGANIZATION_MODEL.md), [Common Agent Protocol](docs/architecture/COMMON_AGENT_PROTOCOL.md), [Data Architecture](docs/architecture/DATA_ARCHITECTURE.md), and [Security Model](docs/architecture/SECURITY_MODEL.md).
