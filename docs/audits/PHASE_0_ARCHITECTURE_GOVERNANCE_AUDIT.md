@@ -4,7 +4,7 @@
 **Repository:** `postlainmusic/postlain-office`  
 **Audited ref:** `main`  
 **Audit type:** Documentation and contract consistency review  
-**Status:** Findings recorded; Phase 0 is not yet accepted as complete  
+**Status:** Reconciliation artifacts complete; formal Phase 0 acceptance awaits independent architecture/security review as complete  
 **Scope:** Product vision, canonical context, operating policy, repository instructions, architecture, organization model, security/data architecture, CAP, agent/task/memory/approval contracts, and acceptance criteria.
 
 ## 1. Executive result
@@ -233,7 +233,7 @@ Phase 0 may be marked accepted only when all of the following are evidenced:
 
 **Current result:** The audit identified material gaps. Phase 0 is therefore **in progress**, not passed. This report records findings and proposed fixes; it does not itself authorize changes to the governing policy or production implementation.
 
-## 7A. Reconciliation progress (2026-12-31)
+## 7A. Initial reconciliation snapshot (superseded by sections 7D and 7E)
 
 The following documentation-level remediations have been committed after the initial audit:
 
@@ -297,3 +297,24 @@ The next contract-level increment adds four JSON Schema Draft 2020-12 records:
 GitHub Actions run **#11** completed with conclusion **success** on commit `db8736bbfb03333d84b7e25c6ea406f60c3d8d9c`. The `validate` job passed the full discovery command `python -m unittest discover -s tests -p '*.py' -v`: **27 tests ran, 0 failures, 0 errors**. The run included the new broker conformance module and all v1 schemas, including broker permit, execution receipt, verification record, and CAO finding. The subsequent commits on `main` updated the written contract, audit record, and workflow comment only; they did not change test or schema logic.
 
 This is still reference-contract evidence, not runtime security evidence. Atomic permit consumption, cryptographic trust, durable idempotency, real broker enforcement, direct-execution bypass resistance, and live CAO controls remain unimplemented and unverified.
+
+
+## 7D. Full Phase 0 reconciliation (2026-12-31)
+
+The original findings F-01 through F-12 have now been reconciled at the architecture, governance, policy, contract and reference-conformance level. The following additions close the gaps that were not covered by the earlier incremental changes:
+
+- F-09: `docs/contracts/CHANGE_GOVERNANCE_CONTRACT.md` defines change records, decision classes A/B/C, research/adoption lifecycle, independent review, rollback and prohibited shortcuts.
+- F-10: `docs/contracts/PORTFOLIO_SCHEDULING_CONTRACT.md` defines allocation inputs, hard constraints, single-writer leases, quota/capacity behavior, priority rationale and starvation review. `schemas/v1/portfolio-allocation.schema.json` records allocations.
+- F-07/F-11: `docs/contracts/QUALITY_ASSURANCE_CONTRACT.md` defines evidence-backed acceptance, critical defect blockers, quality signals, performance management and CAO hold lifecycle. `docs/architecture/THREAT_MODEL.md` maps concrete attack scenarios to controls and later runtime gates.
+- F-06/F-08: `docs/decisions/2026-12-31-cap-v1-protocol-decisions.md` closes CAP v1.0 semantic decisions for delivery, identity, replay, ordering, serialization, artifacts, pagination and cancellation. Provider-specific signature/key implementation remains a mandatory qualification gate. New broker, receipt, verification, CAO, change and allocation schemas complete the Phase 0 contract inventory.
+- F-05/F-07: action policy now enumerates broker/assurance fail-closed conditions; no-spend and egress reference evaluators remain deny-by-default.
+- F-11: `docs/governance/DATA_RETENTION_POLICY.md` defines data-category handling and deletion workflow. Numeric periods are intentionally blocked on qualified legal/privacy review and Owner approval before production data collection.
+- F-12: `AGENTS.md` now requires contributors to read the complete governance, protocol, threat, retention, provider and operations specifications relevant to their changes.
+- F-06/F-07: `tests/phase0_governance_conformance.py` tests classification monotonicity, change decision classes, reserved action denial, disclosure gates, portfolio capacity, single-writer/review capacity, paid fallback denial and quality blockers. `tests/repository_consistency.py` checks relative documentation links, required Phase 0 specifications and deny-by-default policy files.
+- F-03/F-08: `docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md` defines the Cloudflare-first zero-new-spend envelope, environment separation, release provenance, rollback/recovery, operational ownership and provider qualification gates. `docs/architecture/PROVIDER_INTEGRATION_FEASIBILITY.md` records known OpenAI, Google and Anthropic constraints and prohibits assuming subscription/API equivalence.
+
+**Phase boundary clarification:** Phase 0 is architecture/governance/contract readiness. Production runtime enforcement, cryptographic key lifecycle, atomic permit consumption, real provider callbacks, direct-bypass resistance, live CAO stop enforcement, backup/restore drills, load tests and incident exercises are explicitly assigned to later runtime/integration/release phases. Their absence must not be represented as a completed production control.
+
+**Test evidence:** GitHub Actions run #15 on commit `630d96865a45527d1b09545c0c815c5c4cef60bb` passed **41 tests, 0 failures, 0 errors**. Run #18 was triggered for the additional repository consistency tests and is pending at the time of this report update; its result must be appended after completion.
+
+**Formal acceptance still open:** The documents and reference suites have not yet received an independent architecture/security review by a reviewer other than the author. This is the one remaining Phase 0 sign-off item. It must not be waived or represented as completed by self-review.
