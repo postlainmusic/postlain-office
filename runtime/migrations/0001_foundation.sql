@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS revoked_tokens (
 CREATE TABLE IF NOT EXISTS artifacts (
   artifact_id TEXT PRIMARY KEY,
   organization_id TEXT NOT NULL,
-  project_id TEXT,
+  project_id TEXT NOT NULL DEFAULT '',
   classification TEXT NOT NULL CHECK (classification IN ('public','internal','confidential','restricted')),
   digest TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
