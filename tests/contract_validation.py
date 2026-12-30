@@ -223,9 +223,6 @@ class SchemaTests(unittest.TestCase):
         self.assertEqual(validate("egress-decision", decision), [])
 
 
-if __name__ == "__main__":
-    unittest.main(verbosity=2)
-
 
 def evaluate_egress(policy: dict, request: dict) -> tuple[str, str]:
     """Pure reference evaluator for the v1 egress matrix; not a runtime guard."""
@@ -406,3 +403,7 @@ class PolicyConformanceTests(unittest.TestCase):
         approval["delegation_classification"] = "owner_reserved"
         self.assertFalse(valid_24h_delegation(approval))
 
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
