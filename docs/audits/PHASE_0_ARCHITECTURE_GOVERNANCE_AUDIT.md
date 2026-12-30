@@ -4,16 +4,16 @@
 **Repository:** `postlainmusic/postlain-office`  
 **Audited ref:** `main`  
 **Audit type:** Documentation and contract consistency review  
-**Status:** Reconciliation artifacts complete; formal Phase 0 acceptance awaits independent architecture/security review as complete  
+**Status:** F-01 through F-12 have reconciliation artifacts and reference-test coverage; formal Phase 0 acceptance remains pending independent architecture/security review  
 **Scope:** Product vision, canonical context, operating policy, repository instructions, architecture, organization model, security/data architecture, CAP, agent/task/memory/approval contracts, and acceptance criteria.
 
 ## 1. Executive result
 
-The repository has a coherent product direction and a useful conceptual architecture. The strongest foundations are provider-neutral boundaries, evidence-based completion, explicit task and approval records, scoped memory, least privilege, and a clear no-spend doctrine.
+This report preserves the initial Phase 0 audit snapshot and its F-01 through F-12 findings. The subsequent reconciliation work is recorded in sections 7A onward and mapped in the traceability matrix. The repository now contains the agreed governance, architecture, contracts, schemas, policy fixtures and reference conformance tests. The latest recorded CI run passed 51 tests with no failures or errors.
 
-However, the documents are not yet a single executable governance specification. Several recently approved operating decisions exist in the canonical context and operating policy but are not propagated into the older organization, security, approval, and acceptance documents. Some critical controls are described as principles without a testable decision rule or machine-readable contract.
+**Current decision:** F-01 through F-12 have documentation/contract/reference-test reconciliation artifacts. Formal Phase 0 acceptance is **still pending an independent architecture/security review**. Passing reference tests does not establish production runtime enforcement. The internal adversarial review in [PHASE_0_INTERNAL_ADVERSARIAL_REVIEW.md](PHASE_0_INTERNAL_ADVERSARIAL_REVIEW.md) records additional findings to carry into Phase 1.
 
-**Decision:** Do not begin broad runtime implementation yet. First reconcile the documented authority model and define the missing enforceable contracts and acceptance tests. This is a documentation/contract readiness finding, not a claim that the architecture is fundamentally unusable.
+The initial audit conclusions below are historical evidence of the gaps found before reconciliation; they are not the current repository status.
 
 ## 2. Audit method and evidence
 
@@ -39,7 +39,7 @@ The audit read the current `main` versions of:
 
 The repository tree was inspected recursively. This review did not execute application code, create infrastructure, test provider integrations, or validate live Cloudflare entitlements.
 
-## 3. Findings
+## 3. Initial audit findings (historical snapshot before reconciliation)
 
 ### F-01: Director's delegated operating authority is under-specified in the organization model
 
@@ -184,7 +184,7 @@ The repository tree was inspected recursively. This review did not execute appli
 
 **Required reconciliation:** Make `AGENTS.md` explicitly point to and require reading the canonical context, current operating policy, and relevant contracts. Add the 24-hour delegation and reserved-boundary rule, no-spend rule, confidentiality/egress rule, CAO independence, and evidence expectations without duplicating the entire policy.
 
-## 4. Consistent foundations confirmed
+## 4. Consistent foundations confirmed in the initial snapshot
 
 The following principles are mutually compatible across the reviewed documents and should be preserved:
 
