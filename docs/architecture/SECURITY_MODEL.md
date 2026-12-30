@@ -88,6 +88,49 @@ Provider callbacks and events require authentication or signature verification w
 
 Threat model must include prompt injection, tool-output injection, confused deputy, cross-tenant leakage, session hijacking, replay, credential theft, malicious or compromised agents, supply-chain compromise, SSRF, unsafe file handling, data exfiltration, denial of service, and runaway agent loops.
 
+## 12. Confidentiality classification and external data egress
+
+All company, project, agent/employee, Owner, operational, financial, credential, and private information is confidential by default. Before implementation, every data object and outbound payload must receive an explicit classification. The minimum classification set is:
+
+- **Public:** explicitly approved for unrestricted public disclosure.
+- **Internal:** non-public organization information; not transferable outside approved Office-controlled destinations by default.
+- **Confidential:** project, operational, agent/personnel, business, or Owner-related information; external transfer requires an explicit policy rule for the named recipient and purpose.
+- **Restricted:** credentials, secrets, private user memory, authentication material, and highly sensitive Owner or financial data; never send to model context or ordinary external tools. Use dedicated secret systems and narrowly authorized service operations.
+
+Every provider prompt, context attachment, file upload, browser form submission, webhook, and external tool call is an egress event. Before transmission, the server-side egress policy must evaluate:
+- authenticated initiating principal and accountable task;
+- source data classification and provenance;
+- exact recipient/provider/service and destination;
+- declared purpose and necessity;
+- minimum required fields and applicable redactions;
+- project/task scope and recipient authorization;
+- provider terms and approved integration mode;
+- approval requirement and current policy version.
+
+Unknown classification, unknown destination, missing purpose, or unavailable policy evaluation must fail closed. An adapter must not send first and ask permission later. Log the decision, recipient, purpose, classification, redaction outcome, payload digest/reference (not secret payload contents), actor, task, and correlation ID. Do not place restricted values in logs.
+
+## 13. Financial and resource authorization
+
+Resource access is not financial authorization. The default is **no new spend**. Paid API calls, paid tiers, add-ons, usage-based services, automatic overages, and any fallback that may create a charge are denied unless an explicit Owner authorization is bound to the provider/product, purpose, amount or ceiling, and validity period. The 24-hour delegation rule never authorizes spend. If an included entitlement or free quota is unavailable or uncertain, queue, wait, reassign, or fail safely; never silently fall back to a billable route.
+
+## 14. Policy decision and execution broker boundary
+
+All consequential external actions must follow one server-enforced path:
+
+1. Agent or human submits a normalized action proposal.
+2. Policy Decision Point evaluates identity, scope, classification, risk, permissions, spend implications, preconditions, and approval state.
+3. Required approval is obtained and bound to exact action parameters.
+4. Execution Broker revalidates policy and approval immediately before execution.
+5. Broker uses scoped credentials, allowlists, idempotency, timeouts, rate limits, and preconditions.
+6. Independent verification records actual outcome and side effects.
+7. Audit links proposal, policy decision, approval, execution, verification, and evidence.
+
+No provider adapter, agent, browser session, or plugin may bypass this path for consequential actions. Policy service failure, stale policy, missing evidence, or uncertain authorization must deny execution. Revocation and emergency stop must be propagated to the broker.
+
+## 15. Independent assurance protections
+
+CAO receives read access to relevant audit and evidence records and narrowly scoped authority to quarantine a result or stop an unsafe/unauthorized execution. CAO findings are append-only from ordinary delivery roles. Delivery leadership cannot suppress, edit, or retaliate against findings. CAO cannot silently change delivery artifacts or approve its own remediation. Any emergency stop must record actor, reason, target, time, scope, and follow-up review.
+
 ## 11. Security release gate
 
 No production deployment until authentication, authorization, secrets, tenant isolation, event verification, audit, retention, incident response, backup/restore, and emergency revocation have been tested.
