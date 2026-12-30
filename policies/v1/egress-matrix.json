@@ -1,0 +1,80 @@
+{
+  "policy_version": "0.1.0",
+  "default_effect": "deny",
+  "unknown_classification_effect": "deny",
+  "unknown_destination_effect": "deny",
+  "unknown_purpose_effect": "deny",
+  "rules": [
+    {
+      "classification": "public",
+      "default_effect": "deny",
+      "allow_conditions": [
+        "destination_is_registered",
+        "purpose_is_allowlisted",
+        "payload_is_minimized",
+        "policy_decision_is_current",
+        "audit_event_is_recorded"
+      ],
+      "owner_approval_required": false
+    },
+    {
+      "classification": "internal",
+      "default_effect": "deny",
+      "allow_conditions": [
+        "explicit_destination_and_purpose_rule_exists",
+        "payload_is_minimized",
+        "policy_decision_is_current",
+        "audit_event_is_recorded"
+      ],
+      "owner_approval_required": false
+    },
+    {
+      "classification": "confidential",
+      "default_effect": "deny",
+      "allow_conditions": [
+        "explicit_recipient_and_purpose_authorization_exists",
+        "payload_is_minimized",
+        "required_owner_or_delegate_approval_is_valid",
+        "policy_decision_is_current",
+        "audit_event_is_recorded"
+      ],
+      "owner_approval_required": "when policy marks action owner_reserved"
+    },
+    {
+      "classification": "restricted",
+      "default_effect": "deny",
+      "allow_conditions": [],
+      "owner_approval_required": true,
+      "absolute_prohibitions": [
+        "provider_model_prompts",
+        "ordinary_logs",
+        "general_purpose_external_tools",
+        "unapproved_file_uploads"
+      ]
+    }
+  ],
+  "destination_types": [
+    "ai_provider",
+    "website",
+    "webhook",
+    "external_tool",
+    "file_host"
+  ],
+  "mandatory_audit_fields": [
+    "principal",
+    "organization_id",
+    "project_id",
+    "task_id",
+    "destination",
+    "purpose",
+    "source_classifications",
+    "payload_classification",
+    "minimized",
+    "redactions",
+    "effect",
+    "reason_codes",
+    "policy_version",
+    "evaluated_at",
+    "correlation_id"
+  ]
+}
