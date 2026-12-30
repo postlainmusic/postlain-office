@@ -85,3 +85,12 @@ This repository begins with the architecture and contract baseline. No productio
 
 
 Contract and policy conformance tests are automated in [GitHub Actions](.github/workflows/contract-conformance.yml), running on relevant changes to schemas, policies, tests, and dependency pins.
+
+
+## Phase 0 supporting specifications
+
+- [Provider Integration Feasibility Register](docs/architecture/PROVIDER_INTEGRATION_FEASIBILITY.md)
+- [Data Retention and Deletion Policy](docs/governance/DATA_RETENTION_POLICY.md)
+- [CAP v1.0 Protocol Decisions](docs/decisions/2026-12-31-cap-v1-protocol-decisions.md)
+- [Threat Model](docs/architecture/THREAT_MODEL.md)
+- [Deployment and Operations Model](docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md)
