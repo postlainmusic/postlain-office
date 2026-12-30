@@ -97,3 +97,6 @@ Contract and policy conformance tests are automated in [GitHub Actions](.github/
 
 
 Independent sign-off is prepared in the [Phase 0 Independent Review Packet](docs/audits/PHASE_0_INDEPENDENT_REVIEW_PACKET.md). Formal Phase 0 acceptance remains blocked until a reviewer other than the author returns the required attestation.
+
+
+The [Phase 0 Finding-to-Evidence Traceability Matrix](docs/audits/PHASE_0_TRACEABILITY_MATRIX.md) maps every original audit finding to its reconciled documents, tests and later runtime gates.
