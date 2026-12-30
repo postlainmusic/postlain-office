@@ -6,7 +6,7 @@ These criteria define what must be demonstrated before Office capabilities can b
 
 - [ ] Product and system boundaries are approved.
 - [ ] Hybrid Organization authority and escalation rules are approved.
-- [ ] CAP has machine-readable schemas, versioning, and conformance tests.
+- [ ] CAP, Agent, Task, Memory, Approval, Policy Decision, Egress Decision, Execution, and Audit Event have versioned machine-readable schemas; schema and conformance tests pass in a clean environment.
 - [ ] Agent, task, memory, and approval contracts are reviewed.
 - [ ] Threat model, data classification, and retention policy are approved.
 - [ ] Provider integration feasibility is documented without assumed capabilities.
