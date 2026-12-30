@@ -4,14 +4,14 @@
 **Repository:** `postlainmusic/postlain-office`  
 **Audited ref:** `main`  
 **Audit type:** Documentation and contract consistency review  
-**Status:** CONDITIONAL PASS per independent review at `381dc68`; Phase 0 design baseline accepted with bounded conditions. Runtime enforcement remains out of scope, and IR-05 documentation cleanup remains open.  
+**Status:** CONDITIONAL PASS per independent review at `381dc68`; Phase 0 design baseline accepted with bounded conditions. Runtime enforcement remains out of scope for the Phase 0 review. IR-05 documentation cleanup was completed after the review.  
 **Scope:** Product vision, canonical context, operating policy, repository instructions, architecture, organization model, security/data architecture, CAP, agent/task/memory/approval contracts, and acceptance criteria.
 
 ## 1. Executive result
 
 This report preserves the initial Phase 0 audit snapshot and its F-01 through F-12 findings. The subsequent reconciliation work is recorded in sections 7A onward and mapped in the traceability matrix. The repository now contains the agreed governance, architecture, contracts, schemas, policy fixtures and reference conformance tests. The latest recorded CI run passed 51 tests with no failures or errors.
 
-**Current decision:** The independent architecture/security review in [PHASE_0_INDEPENDENT_REVIEW.md](PHASE_0_INDEPENDENT_REVIEW.md) recommends **CONDITIONAL PASS** for the Phase 0 design baseline. IR-01 is fixed at reference-test level; IR-02 through IR-04 and the IR-01 runtime requirement remain mandatory Phase 1 gates. IR-05 remains a documentation cleanup item. Passing reference tests does not establish production runtime enforcement.
+**Current decision:** The independent architecture/security review in [PHASE_0_INDEPENDENT_REVIEW.md](PHASE_0_INDEPENDENT_REVIEW.md) recommends **CONDITIONAL PASS** for the Phase 0 design baseline. IR-01 is fixed at reference-test level; IR-02 through IR-04 and the IR-01 runtime requirement remain mandatory Phase 1 gates. IR-05 was corrected in the post-review documentation reconciliation. Passing reference tests does not establish production runtime enforcement.
 
 The initial audit conclusions below are historical evidence of the gaps found before reconciliation; they are not the current repository status.
 
