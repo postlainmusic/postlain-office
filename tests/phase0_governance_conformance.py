@@ -51,6 +51,20 @@ def quality_acceptance(record: dict) -> str:
     return "accepted"
 
 
+def cao_action_allowed(role: str, action: str, has_scope: bool = False, has_evidence: bool = False) -> bool:
+    if action in {"suppress_finding", "rewrite_finding", "approve_own_remediation", "edit_delivery_artifact"}:
+        return False
+    if action == "place_scoped_hold":
+        return role == "cao" and has_scope and has_evidence
+    return False
+
+
+def memory_access_allowed(record_scope: str, requester_scope: str, explicit_user_grant: bool = False) -> bool:
+    if record_scope == "user":
+        return explicit_user_grant
+    return record_scope == requester_scope
+
+
 class Phase0GovernanceConformanceTests(unittest.TestCase):
     def test_derived_classification_never_downgrades(self):
         self.assertEqual(derived_classification(["public", "confidential"]), "confidential")
@@ -165,6 +179,27 @@ class Phase0GovernanceConformanceTests(unittest.TestCase):
         self.assertTrue(validate("portfolio-allocation", allocation))
         allocation["write_lease_owner"] = "agent.builder"
         self.assertEqual(validate("portfolio-allocation", allocation), [])
+
+    def test_delivery_roles_cannot_suppress_or_rewrite_cao_findings(self):
+        self.assertFalse(cao_action_allowed("director", "suppress_finding"))
+        self.assertFalse(cao_action_allowed("delivery", "rewrite_finding"))
+
+    def test_cao_cannot_edit_delivery_or_approve_own_remediation(self):
+        self.assertFalse(cao_action_allowed("cao", "edit_delivery_artifact"))
+        self.assertFalse(cao_action_allowed("cao", "approve_own_remediation"))
+
+    def test_cao_hold_requires_scope_and_evidence(self):
+        self.assertFalse(cao_action_allowed("cao", "place_scoped_hold", True, False))
+        self.assertTrue(cao_action_allowed("cao", "place_scoped_hold", True, True))
+
+    def test_user_memory_needs_explicit_grant_and_project_scope_does_not_widen(self):
+        self.assertFalse(memory_access_allowed("user", "project"))
+        self.assertTrue(memory_access_allowed("user", "project", explicit_user_grant=True))
+        self.assertFalse(memory_access_allowed("project.a", "project.b"))
+
+    def test_untrusted_tool_output_and_credentials_cannot_become_authority_or_context(self):
+        self.assertFalse(cao_action_allowed("tool_output", "change_policy"))
+        self.assertFalse(cao_action_allowed("agent", "inject_credential_into_model_context"))
 
 
 if __name__ == "__main__":
