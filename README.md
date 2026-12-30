@@ -94,3 +94,6 @@ Contract and policy conformance tests are automated in [GitHub Actions](.github/
 - [CAP v1.0 Protocol Decisions](docs/decisions/2026-12-31-cap-v1-protocol-decisions.md)
 - [Threat Model](docs/architecture/THREAT_MODEL.md)
 - [Deployment and Operations Model](docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md)
+
+
+Independent sign-off is prepared in the [Phase 0 Independent Review Packet](docs/audits/PHASE_0_INDEPENDENT_REVIEW_PACKET.md). Formal Phase 0 acceptance remains blocked until a reviewer other than the author returns the required attestation.
