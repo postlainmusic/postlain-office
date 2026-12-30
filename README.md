@@ -54,9 +54,9 @@ Read the [Control & Assurance Office Charter](docs/governance/CAO_CHARTER.md) fo
 
 ## Architecture
 
-Read [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [Organization Model](docs/architecture/ORGANIZATION_MODEL.md), [Common Agent Protocol](docs/architecture/COMMON_AGENT_PROTOCOL.md), [Data Architecture](docs/architecture/DATA_ARCHITECTURE.md), and [Security Model](docs/architecture/SECURITY_MODEL.md).
+Read [System Architecture](docs/architecture/SYSTEM_ARCHITECTURE.md), [Organization Model](docs/architecture/ORGANIZATION_MODEL.md), [Common Agent Protocol](docs/architecture/COMMON_AGENT_PROTOCOL.md), [Data Architecture](docs/architecture/DATA_ARCHITECTURE.md), and [Security Model](docs/architecture/SECURITY_MODEL.md), [Threat Model](docs/architecture/THREAT_MODEL.md), and [Deployment & Operations Model](docs/architecture/DEPLOYMENT_OPERATIONS_MODEL.md).
 
-Contracts are defined in [Agent Contract](docs/contracts/AGENT_CONTRACT.md), [Task Contract](docs/contracts/TASK_CONTRACT.md), [Memory Contract](docs/contracts/MEMORY_CONTRACT.md), [Approval Contract](docs/contracts/APPROVAL_CONTRACT.md), and [Policy Decision Contract](docs/contracts/POLICY_DECISION_CONTRACT.md). The versioned [JSON Schema baseline](schemas/README.md), [action policy](policies/v1/action-policy.json), and [egress policy matrix](policies/v1/egress-matrix.json) are also part of the contract set.
+Contracts are defined in [Agent Contract](docs/contracts/AGENT_CONTRACT.md), [Task Contract](docs/contracts/TASK_CONTRACT.md), [Memory Contract](docs/contracts/MEMORY_CONTRACT.md), [Approval Contract](docs/contracts/APPROVAL_CONTRACT.md), and [Policy Decision Contract](docs/contracts/POLICY_DECISION_CONTRACT.md), [Change Governance Contract](docs/contracts/CHANGE_GOVERNANCE_CONTRACT.md), [Portfolio Scheduling Contract](docs/contracts/PORTFOLIO_SCHEDULING_CONTRACT.md), and [Quality Assurance Contract](docs/contracts/QUALITY_ASSURANCE_CONTRACT.md). The [CAP v1.0 protocol decision](docs/decisions/2026-12-31-cap-v1-protocol-decisions.md), versioned [JSON Schema baseline](schemas/README.md), [action policy](policies/v1/action-policy.json), and [egress policy matrix](policies/v1/egress-matrix.json) are also part of the contract set.
 
 ## Delivery sequence
 
