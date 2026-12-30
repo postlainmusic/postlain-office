@@ -64,6 +64,12 @@ Data is scoped, classified, access-controlled, versioned where needed, and subje
 - evaluations
 - verification_runs
 - quota_usage
+- change_records
+- portfolio_allocations
+- resource_leases
+- assurance_findings
+- verification_records
+- provider_qualification_records
 
 These are logical groups, not a finalized physical schema. Normalize and index only after query patterns, tenancy, retention, and transaction boundaries are designed.
 
