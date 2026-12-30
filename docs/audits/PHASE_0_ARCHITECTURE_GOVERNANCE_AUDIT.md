@@ -4,14 +4,14 @@
 **Repository:** `postlainmusic/postlain-office`  
 **Audited ref:** `main`  
 **Audit type:** Documentation and contract consistency review  
-**Status:** F-01 through F-12 have reconciliation artifacts and reference-test coverage; formal Phase 0 acceptance remains pending independent architecture/security review  
+**Status:** CONDITIONAL PASS per independent review at `381dc68`; Phase 0 design baseline accepted with bounded conditions. Runtime enforcement remains out of scope, and IR-05 documentation cleanup remains open.  
 **Scope:** Product vision, canonical context, operating policy, repository instructions, architecture, organization model, security/data architecture, CAP, agent/task/memory/approval contracts, and acceptance criteria.
 
 ## 1. Executive result
 
 This report preserves the initial Phase 0 audit snapshot and its F-01 through F-12 findings. The subsequent reconciliation work is recorded in sections 7A onward and mapped in the traceability matrix. The repository now contains the agreed governance, architecture, contracts, schemas, policy fixtures and reference conformance tests. The latest recorded CI run passed 51 tests with no failures or errors.
 
-**Current decision:** F-01 through F-12 have documentation/contract/reference-test reconciliation artifacts. Formal Phase 0 acceptance is **still pending an independent architecture/security review**. Passing reference tests does not establish production runtime enforcement. The internal adversarial review in [PHASE_0_INTERNAL_ADVERSARIAL_REVIEW.md](PHASE_0_INTERNAL_ADVERSARIAL_REVIEW.md) records additional findings to carry into Phase 1.
+**Current decision:** The independent architecture/security review in [PHASE_0_INDEPENDENT_REVIEW.md](PHASE_0_INDEPENDENT_REVIEW.md) recommends **CONDITIONAL PASS** for the Phase 0 design baseline. IR-01 is fixed at reference-test level; IR-02 through IR-04 and the IR-01 runtime requirement remain mandatory Phase 1 gates. IR-05 remains a documentation cleanup item. Passing reference tests does not establish production runtime enforcement.
 
 The initial audit conclusions below are historical evidence of the gaps found before reconciliation; they are not the current repository status.
 
@@ -320,9 +320,9 @@ The original findings F-01 through F-12 have now been reconciled at the architec
 **Formal acceptance still open:** The documents and reference suites have not yet received an independent architecture/security review by a reviewer other than the author. This is the one remaining Phase 0 sign-off item. It must not be waived or represented as completed by self-review.
 
 
-## 7E. Independent review handoff
+## 7E. Independent review result
 
-The complete independent review scope and required attestation format are prepared in `docs/audits/PHASE_0_INDEPENDENT_REVIEW_PACKET.md`. The review packet explicitly requires a reviewer other than the author, maps all 12 original findings to review questions, and separates Phase 0 design readiness from later runtime gates. No independent attestation has been received; the formal acceptance checkbox remains open.
+The independent architecture/security review is recorded in `docs/audits/PHASE_0_INDEPENDENT_REVIEW.md` (added at commit `381dc68`). It recommends **CONDITIONAL PASS** for the Phase 0 design baseline. This is not production-readiness approval. IR-01 runtime enforcement and IR-02 through IR-04 remain mandatory Phase 1 gates; IR-05 remains a documentation cleanup item.
 
 
 ## 7F. Finding traceability
