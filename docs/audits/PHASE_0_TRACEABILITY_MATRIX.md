@@ -27,7 +27,7 @@
 
 ## Exit status
 
-The original F-01 through F-12 design/contract findings are mapped to reconciled evidence. The independent review at `381dc68` recommends **CONDITIONAL PASS** for the Phase 0 design baseline. CI run #29 passed. This does not certify runtime enforcement. IR-01 runtime and IR-02 through IR-04 remain Phase 1 gates; IR-05 remains a documentation cleanup item. Numeric retention periods also remain a pre-production legal/privacy approval gate; this is documented rather than guessed.
+The original F-01 through F-12 design/contract findings are mapped to reconciled evidence. The independent review at `381dc68` recommends **CONDITIONAL PASS** for the Phase 0 design baseline. CI run #29 passed. This does not certify runtime enforcement. IR-01 runtime and IR-02 through IR-04 remain Phase 1 gates. IR-05 was corrected in the post-review documentation reconciliation. Numeric retention periods also remain a pre-production legal/privacy approval gate; this is documented rather than guessed.
 
 
 ## Internal adversarial review follow-through
