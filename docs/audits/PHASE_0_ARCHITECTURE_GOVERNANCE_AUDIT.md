@@ -315,7 +315,7 @@ The original findings F-01 through F-12 have now been reconciled at the architec
 
 **Phase boundary clarification:** Phase 0 is architecture/governance/contract readiness. Production runtime enforcement, cryptographic key lifecycle, atomic permit consumption, real provider callbacks, direct-bypass resistance, live CAO stop enforcement, backup/restore drills, load tests and incident exercises are explicitly assigned to later runtime/integration/release phases. Their absence must not be represented as a completed production control.
 
-**Test evidence:** GitHub Actions run #26 on commit `ad8c6b33104074b684c76274034b0873b43b495b` passed **51 tests, 0 failures, 0 errors**. This run includes schema validation, policy/broker/governance reference tests, the new change/portfolio schema invariants, CAO/memory/untrusted-input checks, and repository consistency checks. Run #27 is queued against the latest audit packet and traceability additions; its result must be recorded before the audit is considered final.
+**Test evidence:** GitHub Actions run #27 on commit `7a85fd2e2a66f008e4555233b07ad89b82227c66` passed **51 tests, 0 failures, 0 errors**. The job's validation step completed successfully. It includes schema validation, policy/broker/governance reference tests, change/portfolio schema invariants, CAO/memory/untrusted-input checks, and repository consistency checks, including the independent review packet and finding traceability matrix.
 
 **Formal acceptance still open:** The documents and reference suites have not yet received an independent architecture/security review by a reviewer other than the author. This is the one remaining Phase 0 sign-off item. It must not be waived or represented as completed by self-review.
 
