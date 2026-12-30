@@ -116,17 +116,17 @@ This is a candidate mapping, not authorization to create resources. Verify curre
 - Recovery procedures for partially completed workflows.
 - No silent success when a downstream provider has not confirmed an action.
 
-## 9. Architectural decisions still requiring validation
+## 10. Implementation validations still required
 
 - Exact authentication and organization tenancy model.
 - Provider callback and session lifecycle per adapter.
-- Realtime transport and room partitioning.
-- Data retention and deletion policies.
-- Encryption and key management.
+- Runtime-specific realtime transport and room partitioning.
+- Numeric retention periods after legal/privacy review and Owner approval.
+- Runtime encryption configuration and cryptographic key lifecycle.
 - Cloudflare service limits and cost envelope.
 - Artifact size, storage, and lifecycle rules.
 - Agent identity proof and provider event verification.
-- Deployment environments and release/rollback process.
+- Actual environment provisioning and rehearsed release/rollback procedures.
 
 
 ## 9. Cross-cutting governance contracts
@@ -139,6 +139,6 @@ This is a candidate mapping, not authorization to create resources. Verify curre
 - CAP delivery, identity, replay, ordering, pagination and cancellation semantics: `docs/decisions/2026-12-31-cap-v1-protocol-decisions.md`.
 
 
-## 10. Provider qualification
+## 11. Provider qualification
 
 Provider integration feasibility, current known limitations and the mandatory adapter qualification evidence are recorded in `docs/architecture/PROVIDER_INTEGRATION_FEASIBILITY.md`. No provider is production-qualified by research alone.
