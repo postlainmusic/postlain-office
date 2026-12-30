@@ -4,7 +4,7 @@
 
 CAP is the provider-neutral internal contract used by Office and its adapters. Provider-specific APIs remain inside adapters. Office business logic must not depend on provider-specific message shapes.
 
-This document defines the initial conceptual contract. Machine-readable schemas and compatibility tests must be added before production integration.
+This document defines the conceptual contract. The versioned JSON Schema Draft 2020-12 baseline is in `schemas/v1/`; see `schemas/README.md` and `docs/decisions/2026-12-31-contract-schema-baseline.md`. These schemas and tests establish a structural baseline, not production conformance or runtime enforcement.
 
 ## 2. Protocol principles
 
