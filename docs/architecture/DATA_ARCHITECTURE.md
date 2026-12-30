@@ -125,7 +125,7 @@ Define retention separately for messages, provider payloads, audit events, memor
 
 Do not store secrets in messages, memory, or artifacts. Sensitive values require dedicated secret-management systems and redaction from logs.
 
-## 10. Data classification and outbound transfer
+## 9. Data classification and outbound transfer
 
 Confidentiality is the default. Every persisted data object and every assembled outbound context payload must carry a classification and provenance. Minimum classes:
 
@@ -140,7 +140,7 @@ All outbound provider prompts, context attachments, file uploads, browser submis
 
 A transfer is denied when the recipient, purpose, classification, authorization, or policy result is unknown. User Memory remains private by default and is never included in organization/project context without explicit user authorization and policy permission.
 
-## 11. Resource and spend records
+## 10. Resource and spend records
 
 Track separately:
 - resource capacity and availability;
@@ -152,7 +152,7 @@ Track separately:
 
 A task budget or available credential does not authorize spending. Billable use is denied unless a valid Owner authorization specifies provider/product, purpose, ceiling, and validity period. No automatic paid fallback or overage is allowed. Quota exhaustion or uncertain entitlement results in queue, wait, reassign, or safe failure.
 
-## 9. Candidate infrastructure
+## 11. Candidate infrastructure
 
 D1 may hold relational workflow and organization data. Durable Objects may coordinate realtime room state. Queues may buffer asynchronous events. R2 may store binary artifacts. Workflows may coordinate durable multi-step jobs.
 
