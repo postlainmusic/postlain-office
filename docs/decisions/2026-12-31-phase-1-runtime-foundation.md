@@ -8,7 +8,7 @@
 - HMAC-SHA256 bootstrap bearer-token verification, duplicate-key rejection in signed claims, strict claim shape/uniqueness checks, audience/issuer/expiry checks, project-scoped principal construction, and D1-backed token revocation lookup.
 - Server-side action policy for scoped reads and guarded mutations. Owner-reserved spend, legal, irreversible high-impact, and policy-authority changes remain denied.
 - Mutation gates require authenticated write permission, an organization/project/resource-scoped single-writer lease ID and fencing token, recovery plan, and either an exact-request approval or a signed delegated action.
-- Egress composition derives classification from D1 artifact metadata. Caller-supplied classification and minimization booleans are ignored. Egress requires an exact registered destination, allowlisted purpose, matching trusted minimization review, project-scope-compatible artifact metadata, and applicable grants. Restricted data always denies.
+- Egress composition derives classification from D1 artifact metadata. Caller-supplied classification and minimization booleans are ignored. Egress requires an exact registered destination, allowlisted purpose, a minimization review bound to the same organization/project and payload digest, project-scope-compatible artifact metadata, and applicable grants. Restricted data always denies.
 - Active CAO holds are checked from D1 before mutation authorization.
 - Policy decisions are written to an audit table. If the policy dependency or audit write fails, the runtime denies with a service error rather than returning an allow.
 - D1 migration establishes revocation, artifact, destination, purpose, minimization-review, grant, approval, write-lease, CAO-hold, permit, and audit tables.
