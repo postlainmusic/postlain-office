@@ -115,8 +115,8 @@ class BrokerConformanceTests(unittest.TestCase):
         self.runtime["executor"] = {"id": "service.other", "type": "service"}
         self.assertEqual(self.check()[1], "principal_or_executor_mismatch")
         self.runtime["executor"] = self.executor
-        self.request["scope"] = {"organization_id": "other-org"}
-        self.assertEqual(self.check()[1], "request_digest_mismatch")
+        self.permit["scope"] = {"organization_id": "other-org"}
+        self.assertEqual(self.check()[1], "scope_mismatch")
 
     def test_stale_policy_and_unbound_decision_are_rejected(self):
         self.runtime["policy_version"] = "policy-v2"
