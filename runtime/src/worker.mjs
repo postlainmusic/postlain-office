@@ -1,8 +1,23 @@
 import { verifyBearer } from "./security.mjs";
 import { assertNoDuplicateJsonKeys } from "./json.mjs";
-import { evaluateAction, evaluateEgress, POLICY_VERSION, EGRESS_POLICY_VERSION } from "./policy.mjs";
+import { sha256Digest } from "./canonical.mjs";
+import { evaluateComposed, evaluateEgress, POLICY_VERSION, EGRESS_POLICY_VERSION } from "./policy.mjs";
+import { issuePermit, consumeAndExecute } from "./broker.mjs";
+import { recordCaoFinding, activateCaoHold, recordVerification, releaseCaoHold } from "./cao.mjs";
+import { createLocalTestAdapter } from "./adapter.mjs";
 
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+
+const ALLOWED_POST_PATHS = new Set([
+  "/v1/policy/evaluate",
+  "/v1/egress/evaluate",
+  "/v1/broker/permits",
+  "/v1/broker/execute",
+  "/v1/cao/findings",
+  "/v1/cao/holds",
+  "/v1/cao/holds/release",
+  "/v1/verify",
+]);
 
 function response(status, body) {
   return new Response(JSON.stringify(body), { status, headers: JSON_HEADERS });
@@ -13,21 +28,12 @@ async function readJson(request) {
   if (!type.toLowerCase().startsWith("application/json")) throw new Error("content_type_must_be_json");
   const raw = await request.text();
   if (new TextEncoder().encode(raw).length > 65536) throw new Error("request_too_large");
-  try { assertNoDuplicateJsonKeys(raw); return JSON.parse(raw); } catch (error) { throw new Error(error instanceof Error ? error.message : "invalid_json"); }
-}
-
-function canonical(value) {
-  if (Array.isArray(value)) return "[" + value.map(canonical).join(",") + "]";
-  if (value && typeof value === "object") {
-    return "{" + Object.keys(value).sort().map((key) => JSON.stringify(key) + ":" + canonical(value[key])).join(",") + "}";
+  try {
+    assertNoDuplicateJsonKeys(raw);
+    return JSON.parse(raw);
+  } catch (error) {
+    throw new Error(error instanceof Error ? error.message : "invalid_json");
   }
-  return JSON.stringify(value);
-}
-
-async function digest(value) {
-  const bytes = new TextEncoder().encode(canonical(value));
-  const hash = await crypto.subtle.digest("SHA-256", bytes);
-  return "sha256:" + Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 async function recordAudit(db, principal, correlationId, eventType, decision, reason, version, payloadDigest = null) {
@@ -67,8 +73,9 @@ async function egressContext(db, request) {
   ).bind(request.scope.organization_id, request.destination, request.purpose).first();
 
   const artifactRows = artifacts.results || [];
+  const reqProject = request.scope.project_id ?? "";
   const projectScopeValid = artifactRows.length === request.artifact_ids.length &&
-    artifactRows.every((item) => item.project_id === null || item.project_id === undefined || item.project_id === request.scope.project_id);
+    artifactRows.every((item) => item.project_id === "" || item.project_id === null || item.project_id === undefined || item.project_id === reqProject);
 
   return {
     destination,
@@ -86,7 +93,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/health") {
       return response(200, { status: "ok", component: "postlain-office-runtime", policy_version: POLICY_VERSION });
     }
-    if (request.method !== "POST" || !["/v1/policy/evaluate", "/v1/egress/evaluate"].includes(url.pathname)) {
+    if (request.method !== "POST" || !ALLOWED_POST_PATHS.has(url.pathname)) {
       return response(404, { error: "not_found" });
     }
 
@@ -98,13 +105,14 @@ export default {
       return response(401, { effect: "deny", reason: code });
     }
 
-    let body;
     try {
       const revoked = await env.DB.prepare("SELECT 1 AS revoked FROM revoked_tokens WHERE token_id = ?1").bind(principal.tokenId).first();
       if (revoked) return response(401, { effect: "deny", reason: "token_revoked" });
     } catch {
       return response(503, { effect: "deny", reason: "identity_revocation_store_unavailable" });
     }
+
+    let body;
     try {
       body = await readJson(request);
       if (!body || typeof body !== "object" || Array.isArray(body)) throw new Error("invalid_request_object");
@@ -115,49 +123,105 @@ export default {
 
     try {
       if (url.pathname === "/v1/policy/evaluate") {
-        let egress = null;
-        if (body.egress) {
-          const sameScope = body.egress.scope && body.scope && body.egress.scope.organization_id === body.scope.organization_id && body.egress.scope.project_id === body.scope.project_id && body.egress.scope.task_id === body.scope.task_id;
-          const sameCorrelation = body.egress.correlation_id === body.correlation_id;
-          const trusted = sameScope && sameCorrelation ? await egressContext(env.DB, body.egress) : {};
-          egress = sameScope && sameCorrelation ? evaluateEgress(principal, body.egress, trusted) : { effect: 'deny', reason: 'composed_egress_scope_or_correlation_mismatch', policy_version: EGRESS_POLICY_VERSION };
-          if (egress.effect !== "allow") {
-            await recordAudit(env.DB, principal, body.correlation_id || "missing-correlation", "composed_egress_policy", "deny", egress.reason, EGRESS_POLICY_VERSION, body.egress.payload_digest || null);
-            return response(200, { effect: "deny", reason: "composed_egress_denied", egress, policy_version: POLICY_VERSION, correlation_id: body.correlation_id });
-          }
-        }
+        const requestDigest = await sha256Digest(body);
+        const egressTrusted = body.egress ? await egressContext(env.DB, body.egress) : {};
 
-        const requestDigest = await digest(body);
         const approval = body.approval_id
           ? await env.DB.prepare("SELECT state, expires_at, request_digest, approver_type, approver_role FROM approvals WHERE approval_id = ?1 AND organization_id = ?2")
-              .bind(body.approval_id, body.scope?.organization_id).first()
+              .bind(body.approval_id, body.scope?.organization_id ?? "").first()
           : null;
-        const approvalValid = Boolean(approval && approval.state === "approved" &&
-          approval.request_digest === requestDigest && Date.parse(approval.expires_at) > Date.now() && ((approval.approver_type === 'human' && approval.approver_role === 'owner') || (approval.approver_type === 'agent' && approval.approver_role === 'director')));
+        const approvalValid = Boolean(
+          approval && approval.state === "approved" &&
+          approval.request_digest === requestDigest &&
+          Date.parse(approval.expires_at) > Date.now() &&
+          ((approval.approver_type === "human" && approval.approver_role === "owner") ||
+           (approval.approver_type === "agent" && approval.approver_role === "director"))
+        );
 
+        const spendAuthorization = body.spend_authorization_id
+          ? await env.DB.prepare("SELECT * FROM spend_authorizations WHERE authorization_id = ?1 AND organization_id = ?2")
+              .bind(body.spend_authorization_id, body.scope?.organization_id ?? "").first()
+          : null;
+
+        // Fixed bind order: 6 placeholders matching write_leases columns
         const lease = body.lease_id && Number.isInteger(body.fencing_token)
-          ? await env.DB.prepare("SELECT 1 AS valid FROM write_leases WHERE organization_id = ?1 AND project_id = ?2 AND resource = ?3 AND holder_id = ?4 AND lease_id = ?5 AND fencing_token = ?6 AND julianday(expires_at) > julianday('now')")
-              .bind(body.resource, principal.id, body.lease_id, body.fencing_token).first()
+          ? await env.DB.prepare(
+              "SELECT 1 AS valid FROM write_leases WHERE organization_id = ?1 AND project_id = ?2 AND resource = ?3 AND holder_id = ?4 AND lease_id = ?5 AND fencing_token = ?6 AND julianday(expires_at) > julianday('now')"
+            ).bind(
+              body.scope?.organization_id ?? "",
+              body.scope?.project_id ?? "",
+              body.resource ?? "",
+              principal.id,
+              body.lease_id,
+              body.fencing_token
+            ).first()
           : null;
 
         const caoHold = await env.DB.prepare(
           "SELECT 1 AS active FROM cao_holds WHERE organization_id = ?1 AND state = 'active' AND (resource IS NULL OR resource = ?2) LIMIT 1"
         ).bind(principal.organizationId, body.resource || "").first();
 
-        const decision = evaluateAction(principal, body, {
+        const decision = evaluateComposed(principal, body, {
           policyCurrent: true,
           approvalValid,
           singleWriterLeaseValid: Boolean(lease),
           activeCaoHold: Boolean(caoHold),
+          egressTrusted,
+          spendAuthorization,
         });
-        await recordAudit(env.DB, principal, body.correlation_id || "missing-correlation", "action_policy", decision.effect, decision.reason, POLICY_VERSION, await digest(body));
-        return response(200, { ...decision, correlation_id: body.correlation_id, egress });
+
+        await recordAudit(env.DB, principal, body.correlation_id || "missing-correlation", "action_policy", decision.effect, decision.reason, POLICY_VERSION, requestDigest);
+        return response(200, { ...decision, correlation_id: body.correlation_id });
       }
 
-      const trusted = await egressContext(env.DB, body);
-      const decision = evaluateEgress(principal, body, trusted);
-      await recordAudit(env.DB, principal, body.correlation_id || "missing-correlation", "egress_policy", decision.effect, decision.reason, EGRESS_POLICY_VERSION, body.payload_digest || null);
-      return response(200, { ...decision, correlation_id: body.correlation_id, policy_version: EGRESS_POLICY_VERSION });
+      if (url.pathname === "/v1/egress/evaluate") {
+        const trusted = await egressContext(env.DB, body);
+        const decision = evaluateEgress(principal, body, trusted);
+        await recordAudit(env.DB, principal, body.correlation_id || "missing-correlation", "egress_policy", decision.effect, decision.reason, EGRESS_POLICY_VERSION, body.payload_digest || null);
+        return response(200, { ...decision, correlation_id: body.correlation_id, policy_version: EGRESS_POLICY_VERSION });
+      }
+
+      if (url.pathname === "/v1/broker/permits") {
+        const result = await issuePermit(env.DB, principal, body.request, body.decision, {
+          executorId: body.executor_id,
+          credentialScope: body.credential_scope,
+          ttlSeconds: body.ttl_seconds,
+        });
+        return response(result.ok ? 201 : 403, result);
+      }
+
+      if (url.pathname === "/v1/broker/execute") {
+        const adapter = env.ADAPTER || createLocalTestAdapter();
+        const result = await consumeAndExecute(env.DB, principal, body.request, {
+          permitId: body.permit_id,
+          executorId: body.executor_id,
+          requiredCredentialScope: body.required_credential_scope,
+          adapter,
+        });
+        return response(result.ok ? 200 : 403, result);
+      }
+
+      if (url.pathname === "/v1/cao/findings") {
+        const result = await recordCaoFinding(env.DB, principal, body);
+        return response(result.ok ? 201 : 403, result);
+      }
+
+      if (url.pathname === "/v1/cao/holds") {
+        const result = await activateCaoHold(env.DB, principal, body);
+        return response(result.ok ? 201 : 403, result);
+      }
+
+      if (url.pathname === "/v1/cao/holds/release") {
+        const result = await releaseCaoHold(env.DB, principal, body);
+        return response(result.ok ? 200 : 403, result);
+      }
+
+      if (url.pathname === "/v1/verify") {
+        const result = await recordVerification(env.DB, principal, body);
+        return response(result.ok ? 201 : 403, result);
+      }
+
+      return response(404, { error: "not_found" });
     } catch {
       return response(503, { effect: "deny", reason: "policy_or_audit_dependency_unavailable" });
     }

@@ -78,6 +78,115 @@ export function evaluateEgress(principal, request, trusted = {}) {
   };
 }
 
+/**
+ * IR-02: Independently validates a trusted server-side Owner spend authorization.
+ * Never trusts caller-supplied `authorization_current` or `within_ceiling` booleans.
+ */
+export function evaluateSpendAuthorization(principal, request, spendAuth, nowMs = Date.now()) {
+  if (!principal || !scopeMatches(principal, request?.scope)) {
+    return deny("identity_or_scope_invalid");
+  }
+  if (!spendAuth || typeof spendAuth !== "object") {
+    return deny("owner_spend_authorization_missing");
+  }
+  if (spendAuth.state !== "approved") {
+    return deny(`owner_spend_authorization_${spendAuth.state || "invalid"}`);
+  }
+  if (spendAuth.approver_type !== "human" || spendAuth.approver_role !== "owner") {
+    return deny("spend_approver_must_be_owner");
+  }
+  if (spendAuth.organization_id !== request.scope.organization_id) {
+    return deny("spend_authorization_org_mismatch");
+  }
+  const reqProject = request.scope.project_id ?? "";
+  if (spendAuth.project_id !== "" && spendAuth.project_id !== reqProject) {
+    return deny("spend_authorization_project_mismatch");
+  }
+  if (spendAuth.provider !== request.parameters?.provider ||
+      spendAuth.product !== request.parameters?.product ||
+      spendAuth.purpose !== request.parameters?.purpose) {
+    return deny("spend_authorization_target_mismatch");
+  }
+  if (spendAuth.scope_resource !== "*" && spendAuth.scope_resource !== request.resource) {
+    return deny("spend_authorization_resource_mismatch");
+  }
+  const validFrom = Date.parse(spendAuth.valid_from);
+  const expiresAt = Date.parse(spendAuth.expires_at);
+  if (!Number.isFinite(validFrom) || !Number.isFinite(expiresAt)) {
+    return deny("spend_authorization_validity_invalid");
+  }
+  if (nowMs < validFrom) return deny("spend_authorization_not_yet_valid");
+  if (nowMs >= expiresAt) return deny("spend_authorization_expired");
+
+  const amount = request.parameters?.amount;
+  const currency = request.parameters?.currency;
+  if (!Number.isInteger(amount) || amount < 0 || typeof currency !== "string" || currency.length < 1) {
+    return deny("malformed_spend_request");
+  }
+  if (spendAuth.currency !== currency) return deny("spend_currency_mismatch");
+  const remaining = spendAuth.ceiling_amount - spendAuth.spent_amount;
+  if (!Number.isInteger(remaining) || amount > remaining) {
+    return deny("spend_ceiling_exceeded");
+  }
+  return allow("owner_spend_authorization_verified");
+}
+
+/**
+ * IR-03: Single composed PDP decision path.
+ * Ensures an action with attached egress can never pass without explicit egress allow,
+ * and egress alone can never authorize an action.
+ */
+export function evaluateComposed(principal, request, context = {}) {
+  let egress = null;
+  if (request?.egress) {
+    const sameScope =
+      request.egress.scope &&
+      request.scope &&
+      request.egress.scope.organization_id === request.scope.organization_id &&
+      request.egress.scope.project_id === request.scope.project_id &&
+      request.egress.scope.task_id === request.scope.task_id;
+    const sameCorrelation = request.egress.correlation_id === request.correlation_id;
+    egress = sameScope && sameCorrelation
+      ? evaluateEgress(principal, request.egress, context.egressTrusted || {})
+      : { effect: "deny", reason: "composed_egress_scope_or_correlation_mismatch", policy_version: EGRESS_POLICY_VERSION };
+    if (egress.effect !== "allow") {
+      return {
+        effect: "deny",
+        reason: "composed_egress_denied",
+        policy_version: POLICY_VERSION,
+        egress,
+      };
+    }
+  }
+
+  let spend = null;
+  if (request?.action_family === "new_spend_or_billable_usage") {
+    spend = evaluateSpendAuthorization(principal, request, context.spendAuthorization, context.nowMs);
+    if (spend.effect !== "allow") {
+      return {
+        effect: "deny",
+        reason: spend.reason,
+        policy_version: POLICY_VERSION,
+        egress,
+        spend,
+      };
+    }
+    if (context.activeCaoHold === true) {
+      return { effect: "deny", reason: "cao_hold_active", policy_version: POLICY_VERSION, egress, spend };
+    }
+    return {
+      effect: "allow",
+      reason: "owner_spend_authorization_verified",
+      policy_version: POLICY_VERSION,
+      egress,
+      spend,
+    };
+  }
+
+  const actionDecision = evaluateAction(principal, request, context);
+  return { ...actionDecision, egress, spend };
+}
+
 function allow(reason) {
   return { effect: "allow", reason, policy_version: POLICY_VERSION };
 }
