@@ -130,5 +130,31 @@
     "state",
     "correlation_id"
   ],
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "write_resource"
+        ]
+      },
+      "then": {
+        "required": [
+          "write_lease_owner"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "write_lease_owner"
+        ]
+      },
+      "then": {
+        "required": [
+          "write_resource"
+        ]
+      }
+    }
+  ]
 }
