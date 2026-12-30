@@ -157,3 +157,8 @@ A task budget or available credential does not authorize spending. Billable use 
 D1 may hold relational workflow and organization data. Durable Objects may coordinate realtime room state. Queues may buffer asynchronous events. R2 may store binary artifacts. Workflows may coordinate durable multi-step jobs.
 
 The physical schema and partition strategy must be validated against actual workload and platform constraints before deployment.
+
+
+## 12. Retention policy reference
+
+Category-level handling and deletion requirements are defined in `docs/governance/DATA_RETENTION_POLICY.md`. Exact numeric retention periods require legal/privacy review and Owner approval before production personal or sensitive data is collected.
