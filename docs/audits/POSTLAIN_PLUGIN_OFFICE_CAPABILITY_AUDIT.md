@@ -92,7 +92,7 @@ The following code families exist in the Plugin repository, but are not register
 | Research intelligence | Office research requirements; no live provider adapter | Plugin research module validates supplied sources only | SOURCE-ONLY |
 | Harness governance | Office policy/contracts; runtime policy source | Live Plugin Harness review can advise; it cannot enforce Office permissions | PARTIAL: advisory LIVE, enforcement OFFICE-LOCAL |
 | Approval workflow | Approval contract/schema; no authenticated admin/approval workflow in runtime | No live approval tool | DESIGNED |
-| Policy decision point | Worker policy/egr ess source and tests | Plugin does not call it | OFFICE-LOCAL |
+| Policy decision point | Worker policy/egress source and tests | Plugin does not call it | OFFICE-LOCAL |
 | Execution broker | Permit issuance/consumption source and tests | Plugin has no broker adapter and cannot execute through Office | OFFICE-LOCAL with local adapter only |
 | Egress/data-loss controls | Policy source checks stored artifact metadata, destinations, purposes, minimization review and grants | Plugin has no Office egress integration | OFFICE-LOCAL |
 | CAO findings/holds | CAO source endpoints and local tests | Plugin evidence/design reviews can supply advisory review packets, not CAO authority | OFFICE-LOCAL |
