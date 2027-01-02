@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f1a" />
+  <title>POSTLAIN Office — Virtual 3D HQ</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Single-Owner PIN Lock Screen (uses env-provided SHA-256 hash, never hardcoded PIN) -->
+  <div id="pin-overlay" class="pin-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <div class="pin-card">
+      <div class="pin-brand">
+        <span class="brand-dot"></span>
+        <span>POSTLAIN OFFICE</span>
+      </div>
+      <h1 id="pin-title">Single-Owner Access</h1>
+      <p class="pin-sub">Chế độ cá nhân · <code>studionopu@gmail.com</code></p>
+
+      <div id="pin-dots" class="pin-dots" aria-live="polite">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <p id="pin-error" class="pin-error" role="alert"></p>
+
+      <div class="pin-pad" id="pin-pad">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+        <button type="button" data-action="clear" class="pin-util">C</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" data-action="back" class="pin-util">⌫</button>
+      </div>
+      <p class="pin-note">PIN không lưu trong repo. Mã hash được nạp qua biến môi trường <code>OWNER_PIN_HASH</code>.</p>
+    </div>
+  </div>
+
+  <!-- Main Mobile-First 3D Office App -->
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="top-left">
+        <span id="runtime-dot" class="status-dot offline" title="Runtime status"></span>
+        <div>
+          <div class="app-title">POSTLAIN Office</div>
+          <div id="runtime-sub" class="app-sub">Đang kiểm tra runtime…</div>
+        </div>
+      </div>
+      <button id="btn-refresh" class="icon-btn" type="button" aria-label="Làm mới trạng thái">↻</button>
+    </header>
+
+    <main class="stage">
+      <canvas id="office-canvas" aria-label="Văn phòng 3D POSTLAIN Office"></canvas>
+
+      <div class="hud-pills">
+        <span class="pill"><strong id="pill-policy">—</strong> policy</span>
+        <span class="pill"><strong id="pill-rooms">5</strong> khu</span>
+        <span class="pill warn" id="pill-providers">0/3 provider</span>
+      </div>
+
+      <div id="room-tooltip" class="room-tooltip hidden" role="status">
+        <div class="tooltip-head">
+          <strong id="tt-name">—</strong>
+          <button id="tt-close" type="button" aria-label="Đóng">×</button>
+        </div>
+        <p id="tt-desc">—</p>
+        <div id="tt-badge" class="tt-badge">—</div>
+      </div>
+    </main>
+
+    <!-- Bottom Mobile Sheet -->
+    <section id="drawer" class="drawer">
+      <button id="drawer-handle" class="drawer-handle" type="button" aria-label="Mở/thu bảng điều khiển">
+        <span></span>
+      </button>
+
+      <nav class="tab-bar" role="tablist">
+        <button class="tab active" data-tab="office" role="tab" aria-selected="true">3D HQ</button>
+        <button class="tab" data-tab="tasks" role="tab" aria-selected="false">Tasks</button>
+        <button class="tab" data-tab="cao" role="tab" aria-selected="false">Duyệt & CAO</button>
+        <button class="tab" data-tab="providers" role="tab" aria-selected="false">AI</button>
+      </nav>
+
+      <div class="tab-content">
+        <div id="panel-office" class="panel active">
+          <div class="section-row">
+            <h2>Văn phòng trực quan</h2>
+            <button id="btn-reset-cam" class="mini-btn" type="button">Reset góc nhìn</button>
+          </div>
+          <p class="muted">Kéo để xoay/di chuyển, chụm 2 ngón (hoặc cuộn) để zoom. Chạm vào từng phòng để xem vai trò và trạng thái thật.</p>
+          <div class="room-chips" id="room-chips"></div>
+        </div>
+
+        <div id="panel-tasks" class="panel">
+          <div class="section-row">
+            <h2>Bảng công việc</h2>
+            <span class="chip chip-neutral">Phase 1 backend</span>
+          </div>
+          <div class="empty-state">
+            <p><strong>Chưa có task runtime được nạp.</strong></p>
+            <p class="muted">Office Web chỉ hiển thị task thật từ D1/Worker API. Không hiển thị dữ liệu giả lập.</p>
+          </div>
+        </div>
+
+        <div id="panel-cao" class="panel">
+          <div class="section-row">
+            <h2>Duyệt &amp; CAO Assurance</h2>
+            <span id="cao-status-chip" class="chip chip-neutral">Standby</span>
+          </div>
+          <ul class="info-list">
+            <li><span>Chính sách chi phí</span><strong>Zero-spend (Owner duyệt)</strong></li>
+            <li><span>Ranh giới dữ liệu</span><strong>Confidential by default</strong></li>
+            <li><span>Policy version</span><strong id="cao-policy">—</strong></li>
+            <li><span>Chế độ Owner</span><strong>studionopu@gmail.com</strong></li>
+          </ul>
+          <p class="muted tiny">Các endpoint thật đã sẵn sàng ở runtime: <code>/v1/policy/evaluate</code>, <code>/v1/egress/evaluate</code>, <code>/v1/broker/permits</code>, <code>/v1/broker/execute</code>, <code>/v1/cao/findings</code>, <code>/v1/cao/holds</code>.</p>
+        </div>
+
+        <div id="panel-providers" class="panel">
+          <div class="section-row">
+            <h2>Kết nối AI (Không API trả phí)</h2>
+            <span class="chip chip-warn">Phase 3</span>
+          </div>
+          <div class="provider-card">
+            <div>
+              <strong>ChatGPT · POSTLAIN Plugin</strong>
+              <p class="muted tiny">Adapter riêng — không scrape cookie/session</p>
+            </div>
+            <span class="chip chip-off">Chưa kết nối</span>
+          </div>
+          <div class="provider-card">
+            <div>
+              <strong>Gemini · POSTLAIN MCP</strong>
+              <p class="muted tiny"><code>https://mcp.postlain.com/mcp</code> (hệ thống độc lập)</p>
+            </div>
+            <span class="chip chip-off">Chưa kết nối</span>
+          </div>
+          <div class="provider-card">
+            <div>
+              <strong>Antigravity Runtime</strong>
+              <p class="muted tiny">Chờ xác minh giao thức hỗ trợ chính thức</p>
+            </div>
+            <span class="chip chip-off">Chưa kết nối</span>
+          </div>
+          <p class="muted tiny">Không bao giờ yêu cầu hoặc lưu mật khẩu Gmail của bạn trong Office.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
