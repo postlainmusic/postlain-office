@@ -89,7 +89,7 @@ Contract and policy conformance tests are automated in [GitHub Actions](.github/
 
 ## Phase 1 runtime foundation
 
-See [Phase 1 Runtime Foundation](docs/decisions/2026-12-31-phase-1-runtime-foundation.md) and the [runtime implementation notes](runtime/README.md). The current slice provides signed-principal verification, server-side action policy, composed egress checks, D1 migration baseline, CAO hold reads, and fail-closed audit writes. Permit lifecycle and external execution remain unimplemented.
+See [Phase 1 Runtime Foundation](docs/decisions/2026-12-31-phase-1-runtime-foundation.md) and the [runtime implementation notes](runtime/README.md). The current runtime foundation (`runtime/src/worker.mjs`) provides signed-principal verification, server-side action policy, composed egress checks, D1 migration baseline (`0001_foundation.sql`, `0002_phase1_completion.sql`), fail-closed audit writes, bound permit issuance and atomic execution (`POST /v1/broker/permits`, `POST /v1/broker/execute` via the deterministic local adapter), independent CAO finding/hold/release endpoints (`POST /v1/cao/findings`, `POST /v1/cao/holds`, `POST /v1/cao/holds/release`), and independent verification recording (`POST /v1/verify`). Google OIDC login, key rotation, asymmetric JWT signing, real external provider adapters, and production Cloudflare provisioning remain external/Owner-gated.
 
 ## Phase 0 supporting specifications
 

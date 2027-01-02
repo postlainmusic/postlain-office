@@ -36,13 +36,13 @@ A schema or pure reference evaluator proves contract shape/logic only. It does n
 
 ## Phase 1: Foundation
 
-- [ ] Human identity and organization membership are enforced server-side.
-- [ ] Agent identity is distinct from provider session identity.
-- [ ] Durable data model and migrations are tested.
-- [ ] API authorization and tenant isolation tests pass.
-- [ ] Event idempotency, deduplication, and retry behavior are tested.
-- [ ] Audit records are created for consequential actions.
-- [ ] Backup and restore are demonstrated.
+- [ ] Human identity and organization membership are enforced server-side. *(Partial: local HMAC bootstrap token verification and org/project scoping are tested in `runtime/tests/security.test.mjs` and `runtime/tests/phase1_integration.test.mjs`; Google OIDC / external IdP login, key rotation, and asymmetric JWT signing remain open.)*
+- [x] Agent identity is distinct from provider session identity. *(Local runtime: principal `type`, `sub`, `org`, `projects`, and `jti` revocation are verified independently in `runtime/src/security.mjs` and tested in `runtime/tests/security.test.mjs`.)*
+- [x] Durable data model and migrations are tested. *(Local SQLite/D1: `runtime/migrations/0001_foundation.sql` and `0002_phase1_completion.sql` are exercised by `runtime/tests/phase1_integration.test.mjs` and `runtime/tests/backup_restore.test.mjs` via commit `b7a5aac`; production Cloudflare D1 provisioning remains open.)*
+- [x] API authorization and tenant isolation tests pass. *(Local runtime: fail-closed policy, egress composition, spend authorization, and cross-org/project isolation are tested in `runtime/tests/policy.test.mjs`, `runtime/tests/security.test.mjs`, and `runtime/tests/phase1_integration.test.mjs`.)*
+- [x] Event idempotency, deduplication, and retry behavior are tested. *(Local runtime: atomic permit consumption, nonce uniqueness, and `idempotency_records` reservation are tested in `runtime/tests/phase1_integration.test.mjs` against the deterministic local adapter `runtime/src/adapter.mjs`.)*
+- [x] Audit records are created for consequential actions. *(Local runtime: fail-closed `audit_events`, `policy_decisions`, `egress_decisions`, `execution_receipts`, `cao_findings`, and `verification_records` writes are tested in `runtime/tests/phase1_integration.test.mjs`.)*
+- [x] Backup and restore are demonstrated. *(Local SQLite/D1: `VACUUM INTO` snapshot, restore to a new DB file, integrity/FK checks, row-count and record parity, post-restore read/write usability, and constraint enforcement are tested in `runtime/tests/backup_restore.test.mjs`; production Cloudflare D1 backup/restore remains an Owner-gated deployment check.)*
 
 ## Phase 2: Office Web
 

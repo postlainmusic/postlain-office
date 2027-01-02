@@ -16,11 +16,11 @@
 
 ## Important limits
 
-- This is a runtime foundation slice, not a complete broker. No permit issuance/consumption endpoint or external execution adapter is exposed.
+- The initial slice exposed no permit or execution endpoint. Commit `b7a5aac` subsequently added `POST /v1/broker/permits`, `POST /v1/broker/execute` (backed by the deterministic local adapter `runtime/src/adapter.mjs` with zero external network calls or spend), `POST /v1/cao/findings`, `POST /v1/cao/holds`, `POST /v1/cao/holds/release`, `POST /v1/verify`, and additive migration `0002_phase1_completion.sql`. See `runtime/README.md` for the current endpoint summary.
 - HMAC bearer tokens are a bootstrap internal service-token profile. There is no token issuer, Google OIDC login, key rotation service, asymmetric signature profile, or distributed revocation propagation yet.
-- D1 rows are trusted only when written by future authenticated control workflows. No administrative mutation endpoint is exposed.
+- D1 rows are trusted only when written by authenticated control workflows. General administrative mutation endpoints for destinations, grants, approvals, leases, and artifacts are not yet exposed.
 - Trusted minimization review is a required prerequisite, but the minimizer and its identity/attestation workflow are not implemented.
-- CAO hold reads are implemented; independent CAO finding intake/release workflow is not.
+- CAO finding intake, hold activation, verification-gated release, and hold reads are implemented locally; production operator workflows and external notifications are not.
 - No D1 database, Worker, secret, domain, or paid resource has been provisioned. No production deployment is claimed.
 
 ## Runtime acceptance gates still open
